@@ -358,6 +358,12 @@ table.data .r{text-align:right}
 @media (max-width:520px){
   .measures{grid-template-columns:1fr}
   .hostbar .now{font-size:32px}
+  .dock{flex-wrap:nowrap;gap:6px;padding:6px 8px}
+  .dock .lab{display:none}
+  .dock .seg button{padding:4px 8px}
+  .switch .swt{font-size:11.5px;max-width:52px;line-height:1.15}
+  .view{padding-bottom:100px}
+  .toast{bottom:76px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -549,7 +555,7 @@ table.data .r{text-align:right}
   </div>
   <button class="iconbtn" id="pause" aria-label="Pause simulation" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
   <button class="iconbtn" id="restart" aria-label="Restart the morning" title="Restart the morning"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-  <button class="switch" id="auto" role="switch" aria-checked="true" title="A simulated team seats parties and serves dishes. Turn off to run the floor and kitchen yourself."><i></i>Simulated staff</button>
+  <button class="switch" id="auto" role="switch" aria-checked="true" aria-label="Simulated staff" title="A simulated team seats parties and serves dishes. Turn off to run the floor and kitchen yourself."><i></i><span class="swt">Simulated staff</span></button>
 </div>
 <div id="toastHost" aria-live="polite"></div>
 
@@ -975,7 +981,7 @@ function renderKitchen(){
     const el = t - k.placedAt, cls = el > 15 ? "late" : el > 8 ? "warm" : "fresh";
     return `<button class="ticket ${cls}" data-act="bump" data-kid="${k.id}" data-k="k-${k.id}" aria-label="Table ${k.table}, ${Math.floor(el)} minutes. ${isReady ? "Mark as served" : "Mark as ready"}"><span class="age"></span>
       <header><b>${k.table}</b><span class="tm">${Math.floor(el)}:${String(Math.floor((el % 1) * 60)).padStart(2, "0")}</span></header>
-      <span class="meta">${k.covers} covers · in at ${hhmm(k.placedAt)}</span>
+      <span class="meta">${plural(k.covers, "cover", "covers")} · in at ${hhmm(k.placedAt)}</span>
       <ul>${k.items.map(([n, q]) => `<li><span class="q">${q}×</span> ${esc(n)}</li>`).join("")}</ul>
       ${k.note ? `<span class="note">${esc(k.note)}</span>` : ""}
       <span class="hint"><span>${isReady ? "Waiting for a runner" : "Cooking"}</span><b>Tap: ${isReady ? "served" : "ready"}</b></span></button>`;
