@@ -2,411 +2,558 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dine Intelligence</title>
-<meta name="description" content="Concept prototype of an AI-assisted breakfast capacity and guest-experience platform. All data is simulated.">
+<meta name="description" content="Concept prototype of an AI-assisted breakfast capacity and guest-experience platform. One service, five role-based screens. All data is simulated.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F2F4F2; --surface:#FFFFFF; --ink:#132A30; --muted:#566A6E; --faint:#7F9093;
-  --line:#DCE2DF; --line-2:#C7D0CC;
-  --peacock:#0F5162; --peacock-soft:#E2EDEF; --gold:#B5862A;
-  --free:#2E8A63; --free-bg:#E1F1E8;
-  --occ:#1D6A86; --occ-bg:#DAEAF0;
-  --res:#7D5598; --res-bg:#EEE5F4;
-  --clean:#B87A12; --clean-bg:#FAEFD8;
-  --late:#B9381F; --late-bg:#FBE4DE;
-  --r-lg:16px; --r-md:10px; --r-sm:6px;
+  --bg:#F4F6F5; --surface:#FFFFFF; --ink:#11262C; --ink-2:#2B4248; --muted:#5A6D71; --faint:#8C9B9D;
+  --line:#E0E6E3; --line-2:#C9D3CF;
+  --brand:#0F5162; --brand-ink:#0A3D4A; --brand-soft:#E3EEF0; --gold:#C29A45; --gold-soft:#F7EFDC;
+  --free:#22875C; --free-bg:#E0F2E8;
+  --occ:#1C6884; --occ-bg:#DCEBF1;
+  --res:#7A519A; --res-bg:#EFE6F6;
+  --clean:#B5780E; --clean-bg:#FBEFD6;
+  --late:#C03A20; --late-bg:#FCE6E0;
+  --r-xl:22px; --r-lg:16px; --r-md:12px; --r-sm:8px;
   --ui:"Figtree",system-ui,-apple-system,sans-serif;
-  --display:"Marcellus",Georgia,serif;
+  --num:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --shadow:0 1px 2px rgba(17,38,44,.06),0 8px 24px -12px rgba(17,38,44,.18);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-h1,h2,h3{margin:0;font-weight:400}
-h1{font-family:var(--display);font-size:28px;line-height:1.15}
-h2{font-family:var(--display);font-size:21px;line-height:1.2}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+h1,h2,h3,p{margin:0}
+h1{font-family:var(--num);font-weight:600;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+h2{font-family:var(--num);font-weight:600;font-size:19px;line-height:1.25;letter-spacing:-.005em}
 h3{font-size:15px;font-weight:600}
-p{margin:0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
+.hide{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- shell ---------- */
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
-.rail{background:var(--ink);color:#E6EEEC;padding:26px 16px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px}
-.brand{font-family:var(--display);font-size:25px;line-height:1.05;padding:0 8px;letter-spacing:.01em}
-.brand span{display:block;color:#D9B464}
-.brand small{display:block;font-family:var(--ui);font-size:12.5px;line-height:1.4;color:#9DB2B1;margin-top:10px;letter-spacing:0}
-.nav{display:flex;flex-direction:column;gap:4px}
-.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#C9D7D5;padding:10px 10px;border-radius:var(--r-md);font-size:14.5px}
-.nav button svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.nav button .who{display:block;font-size:12px;color:#8EA4A3}
-.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
-.nav button[aria-current="page"]{background:#F2F4F2;color:var(--ink)}
-.nav button[aria-current="page"] .who{color:var(--muted)}
-.rail-foot{margin-top:auto;font-size:12px;line-height:1.45;color:#8EA4A3;padding:0 8px}
+/* ---------- global bar ---------- */
+.gbar{position:sticky;top:0;z-index:40;background:var(--ink);color:#E9F0EE;display:flex;align-items:center;gap:20px;padding:0 24px;height:60px}
+.wordmark{font-family:var(--num);font-weight:600;font-size:19px;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.wordmark svg{width:26px;height:26px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;height:100%;align-items:stretch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;color:#A8BCBB;padding:0 14px;font-size:14.5px;font-weight:500;white-space:nowrap;position:relative}
+.tabs button:hover{color:#fff}
+.tabs button[aria-current="page"]{color:#fff}
+.tabs button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--gold)}
+.prop{font-size:13px;color:#A8BCBB;white-space:nowrap}
+.prop b{color:#fff;font-weight:600}
 
-main{min-width:0;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.where{min-width:0}
-.where b{display:block;font-weight:600}
-.where span{font-size:13px;color:var(--muted)}
-.clock{display:flex;align-items:baseline;gap:10px;margin-left:auto}
-.clock time{font-family:var(--display);font-size:32px;line-height:1}
-.clock span{font-size:13px;color:var(--muted)}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px}
-.seg button{border:0;background:transparent;padding:5px 11px;border-radius:999px;font-size:13px;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:34px;height:34px;display:inline-grid;place-items:center}
-.iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.switch{display:inline-flex;align-items:center;gap:8px;font-size:13px;border:0;background:none;padding:4px}
-.switch i{width:34px;height:20px;border-radius:999px;background:var(--line-2);position:relative;transition:background .2s}
-.switch i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.switch[aria-checked="true"] i{background:var(--free)}
-.switch[aria-checked="true"] i::after{transform:translateX(14px)}
-
-.view{padding:26px 28px 56px;display:none}
+/* ---------- views ---------- */
+.view{display:none;min-height:calc(100vh - 60px);padding:24px 24px 120px}
 .view.on{display:block}
-.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.vhead p{max-width:64ch;margin-top:6px}
-.notice{border-top:1px solid var(--line);padding:16px 28px 28px;font-size:12.5px;color:var(--muted);margin-top:auto}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.vh .sub{color:var(--muted);margin-top:6px;max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.pad{padding:18px 20px}
+.card > header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 20px 0}
+.card > header + .body{padding:12px 20px 18px}
 
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
-.panel > header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
-.btn{border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:7px 12px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap;min-height:40px}
 .btn:hover{border-color:var(--ink)}
-.btn.primary{background:var(--peacock);border-color:var(--peacock);color:#fff}
-.btn.primary:hover{background:#0b3f4c}
-.btn.ghost{border-color:transparent;background:transparent;color:var(--muted);font-weight:500}
-.btn.ghost:hover{color:var(--ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.quiet:hover{color:var(--ink);background:var(--bg)}
+.btn.danger{color:var(--late);border-color:#EBC3B9}
+.btn.lg{min-height:48px;padding:12px 18px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .st-free{color:var(--free);background:var(--free-bg)}
 .st-occ{color:var(--occ);background:var(--occ-bg)}
 .st-res{color:var(--res);background:var(--res-bg)}
 .st-clean{color:var(--clean);background:var(--clean-bg)}
 .st-late{color:var(--late);background:var(--late-bg)}
-.tag{font-size:11.5px;font-weight:600;border:1px solid var(--line-2);color:var(--muted);border-radius:4px;padding:0 6px}
-.tag.tv{border-color:var(--res);color:var(--res)}
+.st-ok{color:var(--free);background:var(--free-bg)}
+.st-info{color:var(--brand);background:var(--brand-soft)}
+.tag{font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--bg);color:var(--muted)}
+.tag.tv{background:var(--res-bg);color:var(--res)}
+.tag.you{background:var(--gold-soft);color:#7A5A16}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 
-/* ---------- host ---------- */
-.host{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
-.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.legend .pill{font-size:13px;padding:4px 11px}
-.floor{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px}
-.floor svg{display:block;width:100%;height:auto}
-.floor .tb{cursor:pointer}
-.floor .tb:focus{outline:none}
-.floor .tb:focus-visible .shape{stroke:var(--gold);stroke-width:4}
-.floor-note{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:8px 8px 2px}
-.side{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px}
-.detail h2{display:flex;align-items:center;gap:10px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 14px;font-size:14px}
-.kv dt{color:var(--muted)}
-.kv dd{margin:0;text-align:right;font-weight:500}
-.forecast-bar{position:relative;height:10px;border-radius:999px;background:var(--paper);margin:8px 0 4px;overflow:hidden}
-.forecast-bar b{position:absolute;top:0;bottom:0;background:var(--occ);opacity:.25;border-radius:999px}
-.forecast-bar i{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink);border-radius:2px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.wl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.wl li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line)}
-.wl li:first-child{border-top:0}
-.wl .who{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.wl .meta{font-size:12.5px;color:var(--muted);grid-column:1}
-.wl .eta{text-align:right;font-weight:600}
-.wl .eta small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.wl .go{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
-.addform{display:flex;gap:8px;margin-bottom:6px}
-.addform input{flex:1;min-width:0;border:1px solid var(--line-2);border-radius:var(--r-sm);padding:7px 10px;background:var(--surface)}
-.addform select{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:7px 6px;background:var(--surface)}
-.empty{color:var(--muted);font-size:14px;padding:6px 0}
+/* ---------- overview ---------- */
+.ov-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:end;padding:28px 4px 32px;max-width:1240px}
+.ov-hero h1{font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.025em;font-weight:600}
+.ov-hero p{font-size:17px;color:var(--ink-2);max-width:52ch}
+.roles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;max-width:1240px}
+.role{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);text-align:left}
+.role .q{font-family:var(--num);font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.role .dev{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.role .dev svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.role h3{font-size:13px;color:var(--muted);font-weight:600}
+.role ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.role ul li{padding-left:16px;position:relative}
+.role ul li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:2px;background:var(--brand)}
+.role .out li::before{background:var(--line-2)}
+.role .out{color:var(--muted)}
+.role .btn{margin-top:auto}
+.role.dark{background:#0E1D22;border-color:#0E1D22;color:#E9F0EE}
+.role.dark .dev,.role.dark h3,.role.dark .out{color:#93AAA9}
+.role.dark ul li::before{background:#3DBE85}
+.role.dark .out li::before{background:#3A5056}
+.role.dark .btn{background:#E9F0EE;color:#0E1D22;border-color:#E9F0EE}
+.journey{max-width:1240px;margin-top:28px;padding:22px 24px}
+.journey ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;counter-reset:j}
+.journey li{counter-increment:j;font-size:14px;color:var(--ink-2);position:relative;padding-top:34px}
+.journey li::before{content:counter(j);position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.journey li:not(:last-child)::after{content:"";position:absolute;top:12px;left:32px;right:-10px;height:1px;background:var(--line-2)}
+.journey li b{display:block;color:var(--ink)}
 
-/* ---------- manager ---------- */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:20px}
-.kpi{background:var(--surface);padding:16px 18px}
-.kpi .v{font-family:var(--display);font-size:30px;line-height:1.1;margin:4px 0 2px}
-.kpi .l{font-size:13px;font-weight:600}
-.kpi .h{font-size:12.5px;color:var(--muted)}
-.kpi.locked .v{color:var(--faint);font-family:var(--ui);font-size:15px;font-weight:500;margin:10px 0 4px}
-.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+/* ---------- host stand ---------- */
+#v-host{padding-top:16px}
+.hostbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.hostbar .now{font-family:var(--num);font-size:40px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.hostbar .chips{display:flex;gap:6px;flex-wrap:wrap}
+.hostbar .chips .pill{font-size:13.5px;padding:6px 12px}
+.hostbar .next{margin-left:auto;text-align:right;font-size:13px;color:var(--muted)}
+.hostbar .next b{display:block;font-family:var(--num);font-size:20px;color:var(--ink);font-weight:600}
+.host{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+.floorwrap{position:relative;overflow:hidden}
+.floorwrap svg{display:block;width:100%;height:auto}
+.tb{cursor:pointer}
+.tb:focus{outline:none}
+.tb:focus-visible .shape{stroke:var(--gold);stroke-width:4}
+.tb.dim{opacity:.22}
+.floor-foot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:10px 18px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.floor-foot i{display:inline-block;vertical-align:middle;margin-right:6px}
+.ring-key{width:16px;height:16px;border-radius:50%;border:3px solid var(--occ);border-right-color:#DDE5E3;border-bottom-color:#DDE5E3}
+.banner{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 16px;font-weight:600;flex-wrap:wrap}
+.banner span{font-weight:400;color:#B8CBCA}
+.banner .btn{min-height:34px;padding:6px 12px;background:transparent;color:#fff;border-color:#4A6268}
+.sheet{position:absolute;left:12px;right:12px;bottom:12px;background:var(--surface);border-radius:var(--r-lg);box-shadow:0 18px 50px -14px rgba(17,38,44,.45),0 0 0 1px var(--line);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:start;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.sheet .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet .t h2{font-size:24px}
+.sheet .facts{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--muted)}
+.sheet .facts b{color:var(--ink);font-weight:600}
+.sheet .acts{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:180px}
+.sheet .fbar{grid-column:1;position:relative;height:8px;border-radius:999px;background:var(--bg);margin-top:8px}
+.sheet .fbar b{position:absolute;top:0;bottom:0;background:var(--occ);opacity:.28;border-radius:999px}
+.sheet .fbar i{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--ink)}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sizes button{width:44px;height:44px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);font-weight:700;font-size:16px}
+.sizes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sizes button:hover{border-color:var(--ink)}
+
+.queue{display:flex;flex-direction:column;max-height:calc(100vh - 170px);position:sticky;top:76px}
+.qhead{display:flex;align-items:center;gap:8px;padding:12px 12px 0}
+.qtabs{display:flex;gap:4px;flex:1}
+.qtabs button{flex:1;border:0;background:var(--bg);border-radius:var(--r-sm);padding:9px 8px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.qtabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.qtabs .n{font-size:12px;background:rgba(127,140,141,.2);border-radius:999px;padding:0 7px}
+.qtabs button[aria-selected="true"] .n{background:rgba(255,255,255,.2)}
+.qtabs .n.alert{background:var(--late);color:#fff}
+.addbox{padding:12px;border-bottom:1px solid var(--line)}
+.addbox form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.addbox input{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:10px 12px;background:var(--surface);min-height:44px}
+.addbox .row{display:flex;gap:8px}
+.qlist{list-style:none;margin:0;padding:6px 12px 12px;overflow:auto;flex:1}
+.qcard{border-radius:var(--r-md);margin-top:6px;border:1px solid var(--line);background:var(--surface)}
+.qcard.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.qmain{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 12px 8px}
+.qmain .size{grid-row:1 / span 2;width:44px;height:44px;border-radius:var(--r-sm);background:var(--bg);display:grid;place-items:center;font-family:var(--num);font-weight:700;font-size:20px}
+.qcard.on .qmain .size{background:var(--ink);color:#fff}
+.qmain .nm{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+.qmain .mt{font-size:13px;color:var(--muted)}
+.qmain .mt .long{color:var(--late);font-weight:600}
+.qmain .eta{grid-row:1 / span 2;text-align:right;font-family:var(--num);font-weight:600;font-size:18px;line-height:1.1}
+.qmain .eta small{display:block;font-family:var(--ui);font-weight:400;font-size:12px;color:var(--muted)}
+.qact{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 12px 68px;font-size:13px;color:var(--muted)}
+.qact .btn{min-height:38px}
+.empty{color:var(--muted);font-size:14px;padding:20px 8px;text-align:center}
+.empty b{display:block;color:var(--ink);font-family:var(--num);font-size:17px;margin-bottom:2px}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:14px;max-width:calc(100vw - 32px)}
+.toast button{border:0;background:#2C4A51;color:#fff;border-radius:999px;padding:6px 14px;font-weight:600}
+.toast.warn{background:var(--late)}
+
+/* ---------- operations ---------- */
+.alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.alert{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px 14px 0;overflow:hidden}
+.alert::before{content:"";grid-row:1 / span 2;align-self:stretch;border-radius:0 4px 4px 0;background:var(--sev)}
+.alert b{font-weight:600}
+.alert p{grid-column:2;font-size:13.5px;color:var(--muted)}
+.alert .btn{grid-column:3;grid-row:1 / span 2}
+.alert.high{--sev:var(--late)}
+.alert.med{--sev:var(--clean)}
+.alert.info{--sev:var(--brand)}
+.allclear{display:flex;gap:12px;align-items:center;background:var(--free-bg);color:#16583C;border-radius:var(--r-md);padding:14px 16px;font-weight:600;margin-bottom:18px}
+.measures{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.m{padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.m .l{font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.m .v{font-family:var(--num);font-weight:600;font-size:34px;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.m .h{font-size:12.5px;color:var(--muted)}
+.m.locked .v{font-family:var(--ui);font-size:15px;color:var(--faint);font-weight:500;margin:12px 0 4px}
+.ops2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 .chart svg{display:block;width:100%;height:auto}
-.chart .key{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
-.chart .key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-table.data{width:100%;border-collapse:collapse;font-size:13.5px}
-table.data th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:6px 8px;border-bottom:1px solid var(--line)}
-table.data td{padding:8px;border-bottom:1px solid var(--line)}
+.key{display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+.key i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table.data{width:100%;border-collapse:collapse;font-size:14px}
+table.data th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.data td{padding:9px 8px;border-bottom:1px solid var(--line)}
 table.data tr:last-child td{border-bottom:0}
 table.data .r{text-align:right}
 .scroll-x{overflow-x:auto}
-.lockline{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);background:var(--paper);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:16px}
+.lockline{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:14px}
 .lockline svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 
-/* ---------- kitchen ---------- */
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.col h2{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.col h2 .n{font-family:var(--ui);font-size:13px;font-weight:600;background:var(--ink);color:#fff;border-radius:999px;padding:1px 9px}
-.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.ticket{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--occ);border-radius:var(--r-md);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.ticket.ready{border-left-color:var(--free)}
-.ticket.late{border-left-color:var(--late)}
-.ticket header{display:flex;justify-content:space-between;align-items:baseline}
-.ticket header b{font-family:var(--display);font-size:20px;font-weight:400}
-.ticket ul{margin:0;padding-left:18px;font-size:14px}
-.ticket .note{font-size:12.5px;font-weight:600;color:var(--late)}
-.timer{font-weight:700}
-.timer.late{color:var(--late)}
-.ticket .bar{height:4px;background:var(--paper);border-radius:4px;overflow:hidden}
-.ticket .bar b{display:block;height:100%;background:var(--occ)}
-.ticket.late .bar b{background:var(--late)}
-.kstats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
-.kstats div b{display:block;font-family:var(--display);font-size:26px;font-weight:400}
-.kstats div span{font-size:13px;color:var(--muted)}
+/* ---------- kitchen (wall screen) ---------- */
+#v-kitchen{background:#0D1C21;color:#E8F0EE;--kc:#162A30;--kl:#243D44;--kg:#3DBE85;--ka:#EBAA3B;--kr:#F2654A}
+#v-kitchen h1{color:#fff}
+#v-kitchen .sub{color:#93AAA9}
+.kbar{display:flex;gap:36px;flex-wrap:wrap;align-items:flex-end}
+.kbar div b{display:block;font-family:var(--num);font-size:38px;font-weight:600;line-height:1;color:#fff}
+.kbar div span{font-size:13.5px;color:#93AAA9}
+.kbar div.bad b{color:var(--kr)}
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
+.lanes h2{color:#fff;margin:4px 0 12px;display:flex;gap:10px;align-items:center}
+.lanes h2 .n{font-family:var(--ui);font-size:13px;background:var(--kl);border-radius:999px;padding:1px 10px}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:26px}
+.ticket{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--kc);border:2px solid transparent;border-radius:var(--r-md);padding:0 0 14px;color:inherit;overflow:hidden}
+.ticket:hover{border-color:var(--kl)}
+.ticket:focus-visible{outline:none;border-color:#F3D58E}
+.ticket .age{height:6px;background:var(--a)}
+.ticket.fresh{--a:var(--kg)}
+.ticket.warm{--a:var(--ka)}
+.ticket.late{--a:var(--kr);border-color:rgba(242,101,74,.55)}
+.ticket header{display:flex;justify-content:space-between;align-items:baseline;padding:4px 16px 0}
+.ticket header b{font-family:var(--num);font-size:28px;font-weight:600;line-height:1;color:#fff}
+.ticket .tm{font-family:var(--num);font-size:24px;font-weight:600;color:var(--a)}
+.ticket .meta{padding:0 16px;font-size:13px;color:#93AAA9}
+.ticket ul{margin:0;padding:0 16px;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:17px;font-weight:500}
+.ticket ul .q{display:inline-block;min-width:28px;font-weight:700;color:#fff}
+.ticket .note{margin:0 16px;background:rgba(242,101,74,.14);color:#FFB3A3;border-radius:6px;padding:5px 10px;font-weight:700;font-size:14px}
+.ticket .hint{padding:0 16px;font-size:13px;color:#93AAA9;display:flex;justify-content:space-between}
+.ticket .hint b{color:#fff;font-weight:600}
+.allday{background:var(--kc);border-radius:var(--r-md);padding:16px 18px;position:sticky;top:76px}
+.allday h2{color:#fff}
+.allday p{font-size:13px;color:#93AAA9;margin:4px 0 10px}
+.allday ol{list-style:none;margin:0;padding:0}
+.allday li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--kl);font-size:15.5px}
+.allday li b{font-family:var(--num);font-size:20px;font-weight:600;color:#fff}
+.kempty{color:#93AAA9;padding:24px 0}
 
 /* ---------- in-room TV ---------- */
-.tvwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}
-.tv{aspect-ratio:16/9;background:radial-gradient(120% 90% at 85% 0%,#1E4A56 0%,#0C252D 55%,#071519 100%);border:12px solid #1A1C1D;border-radius:20px;color:#EEF4F2;padding:3.2% 3.6%;display:flex;flex-direction:column;gap:3%;font-size:clamp(11px,1.25vw,18px);box-shadow:0 24px 50px -28px rgba(7,21,25,.7);overflow:hidden}
+#v-tv{background:#E9EDEB}
+.tvwrap{max-width:1280px;margin:0 auto}
+.tv{aspect-ratio:16/9;background:radial-gradient(110% 90% at 90% -10%,#2A5B66 0%,#0F2B33 50%,#081518 100%);border:14px solid #191B1C;border-radius:22px;color:#EEF4F2;padding:3.4% 4%;display:flex;flex-direction:column;gap:3.2%;font-size:clamp(12px,1.3vw,19px);box-shadow:0 40px 70px -40px rgba(8,21,24,.75);overflow:hidden;position:relative}
 .tv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.tv-top h2{font-size:2em;line-height:1.1}
-.tv-top p{color:#A9C2C0;margin-top:.35em}
-.tv-top .tvclock{font-family:var(--display);font-size:2em;text-align:right;line-height:1}
-.tv-top .tvclock small{display:block;font-family:var(--ui);font-size:.42em;color:#A9C2C0;margin-top:.5em}
-.tv-body{display:grid;grid-template-columns:1.25fr 1fr;gap:3%;flex:1;min-height:0}
+.tv-top h2{font-size:2.3em;line-height:1.05;font-weight:600;color:#fff}
+.tv-top p{color:#A9C2C0;margin-top:.4em;font-size:1.05em}
+.tvclock{font-family:var(--num);font-size:2.3em;font-weight:600;text-align:right;line-height:1;color:#fff}
+.tvclock small{display:block;font-family:var(--ui);font-size:.42em;font-weight:400;color:#A9C2C0;margin-top:.5em}
+.tv-body{display:grid;grid-template-columns:1.2fr 1fr;gap:3%;flex:1;min-height:0}
 .venues{display:flex;flex-direction:column;gap:.7em}
-.venue{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.2em 1em;text-align:left;background:rgba(255,255,255,.05);border:2px solid transparent;border-radius:.8em;padding:.75em 1em;color:inherit}
-.venue[aria-pressed="true"]{background:rgba(255,255,255,.12);border-color:#D9B464}
-.venue:focus-visible{outline:none;border-color:#F3D58E;box-shadow:0 0 0 4px rgba(243,213,142,.35)}
-.venue b{font-size:1.15em;font-weight:600}
+.venue{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.15em 1em;text-align:left;background:rgba(255,255,255,.06);border:.14em solid transparent;border-radius:.8em;padding:.85em 1.1em;color:inherit;transition:transform .15s,background .15s}
+.venue[aria-pressed="true"]{background:rgba(255,255,255,.13)}
+.venue:focus-visible,.tvbtn:focus-visible{outline:none;border-color:#F3D58E;box-shadow:0 0 0 .3em rgba(243,213,142,.28);transform:scale(1.02)}
+.venue b{font-size:1.2em;font-weight:600}
 .venue span{color:#A9C2C0;font-size:.85em}
-.venue .w{grid-row:1 / span 2;grid-column:2;text-align:right;font-family:var(--display);font-size:1.6em;line-height:1}
-.venue .w small{display:block;font-family:var(--ui);font-size:.5em;color:#A9C2C0;margin-top:.3em}
-.venue .occ{grid-column:1;height:.35em;background:rgba(255,255,255,.12);border-radius:1em;overflow:hidden;margin-top:.35em}
+.venue .w{grid-row:1 / span 3;grid-column:2;text-align:right;font-family:var(--num);font-weight:600;font-size:1.7em;line-height:1}
+.venue .w small{display:block;font-family:var(--ui);font-weight:400;font-size:.48em;color:#A9C2C0;margin-top:.35em}
+.venue .occ{grid-column:1;height:.32em;background:rgba(255,255,255,.12);border-radius:1em;overflow:hidden;margin-top:.4em}
 .venue .occ b{display:block;height:100%;background:#D9B464;border-radius:1em}
-.tv-panel{background:rgba(255,255,255,.06);border-radius:.9em;padding:1em 1.2em;display:flex;flex-direction:column;gap:.75em;min-height:0}
-.tv-panel h3{font-size:1.2em}
+.tv-panel{background:rgba(255,255,255,.07);border-radius:.9em;padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.8em;min-height:0}
+.tv-panel h3{font-size:1.15em;color:#C9DAD8;font-weight:500}
 .tv-row{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
-.tvbtn{background:rgba(255,255,255,.1);border:2px solid transparent;color:#fff;border-radius:.6em;padding:.55em 1em;font-size:1em;font-weight:600}
-.tvbtn.main{background:#D9B464;color:#132A30}
-.tvbtn:focus-visible{outline:none;border-color:#F3D58E;box-shadow:0 0 0 4px rgba(243,213,142,.35)}
-.tvbtn:disabled{opacity:.4}
-.tvbtn[aria-pressed="true"]{border-color:#D9B464;background:rgba(217,180,100,.2)}
-.stepper b{font-family:var(--display);font-size:1.6em;min-width:1.6em;text-align:center;font-weight:400}
+.tvbtn{background:rgba(255,255,255,.1);border:.14em solid transparent;color:#fff;border-radius:.6em;padding:.6em 1.1em;font-size:1em;font-weight:600;transition:transform .15s}
+.tvbtn.main{background:#E2C27A;color:#11262C}
+.tvbtn:disabled{opacity:.35}
+.stepper b{font-family:var(--num);font-size:2em;min-width:1.4em;text-align:center;font-weight:600}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em}
-.slots .tvbtn{padding:.45em .3em;font-size:.9em}
-.slots .tvbtn small{display:block;font-weight:400;font-size:.8em;color:#A9C2C0}
-.tv-status{font-size:1.05em}
-.tv-status .big{font-family:var(--display);font-size:2.2em;line-height:1.05;margin:.1em 0}
-.tv-foot{color:#88A3A1;font-size:.8em}
-.remote{display:flex;flex-direction:column;gap:14px}
-.remote ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.slots .tvbtn{padding:.45em .3em;font-size:.95em}
+.slots .tvbtn small{display:block;font-weight:400;font-size:.78em;color:#A9C2C0}
+.tv-status .big{font-family:var(--num);font-size:2.6em;font-weight:600;line-height:1.05;margin:.15em 0 .2em;color:#fff}
+.tv-status p{color:#C9DAD8}
+.tv-status .ready{color:#E2C27A}
+.tv-foot{display:flex;justify-content:space-between;gap:1em;color:#88A3A1;font-size:.8em;flex-wrap:wrap}
+.tv-foot kbd{font-family:var(--ui);border:1px solid #3B5A61;border-radius:.3em;padding:0 .4em;margin-right:.25em}
+.tvnote{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;margin-top:18px;font-size:14px;color:var(--muted)}
 
-/* ---------- forecast ---------- */
-.heat{display:grid;gap:3px;font-size:12px}
-.heat .c{border-radius:4px;height:30px;display:grid;place-items:center;font-weight:600}
-.heat .lab{color:var(--muted);display:flex;align-items:center}
+/* ---------- planning ---------- */
+.plan{max-width:1240px}
+.heat{display:grid;gap:3px;font-size:12.5px}
+.heat .c{border-radius:5px;height:34px;display:grid;place-items:center;font-weight:600}
+.heat .lab{color:var(--muted);display:flex;align-items:center;font-weight:600}
 .heat .xl{color:var(--muted);text-align:center;font-size:11.5px}
 .outlook{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.day{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:4px}
-.day b{font-family:var(--display);font-size:24px;font-weight:400;line-height:1}
-.day .staff{margin-top:6px;font-size:12.5px;color:var(--muted)}
-.day.peak{border-color:var(--gold);background:#FBF6EA}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.how div{border-top:3px solid var(--peacock);padding-top:10px}
+.day{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:2px}
+.day .d{font-size:13px;color:var(--muted);font-weight:600}
+.day b{font-family:var(--num);font-size:28px;font-weight:600;line-height:1.1}
+.day .s{font-size:12.5px;color:var(--muted)}
+.day .team{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
+.day .team b{font-size:15px;font-family:var(--ui);font-weight:700;line-height:1.4;text-align:right}
+.day.peak{border-color:var(--gold);background:var(--gold-soft)}
+.plan2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how div{border-top:2px solid var(--brand);padding-top:12px}
 .how p{font-size:14px;color:var(--muted);margin-top:4px}
 
-@media (max-width:1180px){
-  .host{grid-template-columns:1fr}
-  .side{position:static}
-  .tvwrap{grid-template-columns:1fr}
+/* ---------- demo dock ---------- */
+.dock{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;box-shadow:var(--shadow);font-size:13px}
+.dock .lab{font-weight:600;color:var(--muted)}
+.dock time{font-family:var(--num);font-weight:600;font-size:17px}
+.dock .seg{border:0;background:var(--bg)}
+.dock .seg button{padding:4px 10px;font-size:12.5px}
+.iconbtn{border:0;background:var(--bg);border-radius:999px;width:32px;height:32px;display:inline-grid;place-items:center}
+.iconbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;border:0;background:none;padding:4px 6px;font-weight:500}
+.switch i{width:32px;height:19px;border-radius:999px;background:var(--line-2);position:relative;transition:background .2s;flex:none}
+.switch i::after{content:"";position:absolute;left:3px;top:3px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked="true"] i{background:var(--free)}
+.switch[aria-checked="true"] i::after{transform:translateX(13px)}
+.legal{max-width:1240px;font-size:12.5px;color:var(--muted);margin-top:36px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1280px){
+  .roles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .outlook{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media (max-width:900px){
-  .app{grid-template-columns:1fr}
-  .rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;z-index:30;padding:6px 8px calc(6px + env(safe-area-inset-bottom));flex-direction:row;gap:0}
-  .brand,.rail-foot{display:none}
-  .nav{flex-direction:row;width:100%;gap:2px}
-  .nav button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:11px;text-align:center}
-  .nav button .who{display:none}
-  main{padding-bottom:70px}
-  .topbar{padding:10px 16px;gap:10px}
-  .clock{margin-left:0}
-  .view{padding:18px 16px 40px}
-  .notice{padding:16px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .grid2,.board,.how{grid-template-columns:1fr}
+@media (max-width:1100px){
+  .host{grid-template-columns:minmax(0,1fr) 330px}
+  .kitchen{grid-template-columns:1fr}
+  .allday{position:static}
+  .measures{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ops2,.plan2{grid-template-columns:1fr}
+  .ov-hero{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:860px){
+  .gbar{padding:0 12px;gap:10px}
+  .wordmark span,.prop{display:none}
+  .view{padding:18px 16px 130px}
+  .host{grid-template-columns:1fr}
+  .queue{position:static;max-height:none}
+  .hostbar .next{margin-left:0;text-align:left}
+  .sheet{position:static;margin:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);grid-template-columns:1fr;animation:none}
+  .sheet .acts{grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap;min-width:0}
+  .roles,.journey ol,.how{grid-template-columns:1fr}
+  .journey li:not(:last-child)::after{display:none}
   .outlook{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .alert{grid-template-columns:6px minmax(0,1fr)}
+  .alert .btn{grid-column:2;grid-row:auto;justify-self:start;margin-top:6px}
   .tv{aspect-ratio:auto;font-size:14px;border-width:8px}
   .tv-body{grid-template-columns:1fr;gap:14px}
+  .dock{left:8px;right:8px;bottom:8px;border-radius:var(--r-lg);flex-wrap:wrap;justify-content:center;padding:8px}
+  .toast{bottom:110px}
+  .qact{padding-left:12px}
 }
-.mobile-brand{display:none;font-family:var(--display);font-size:20px}
-@media (max-width:900px){.mobile-brand{display:block;width:100%}}
+@media (max-width:520px){
+  .measures{grid-template-columns:1fr}
+  .hostbar .now{font-size:32px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="rail">
-    <div class="brand">Dine<span>Intelligence</span><small>Breakfast capacity and guest experience for the Taj Hotels portfolio. Concept prototype.</small></div>
-    <nav class="nav" aria-label="Interfaces">
-      <button data-view="host" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><circle cx="17" cy="6.5" r="3.5"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Floor &amp; waitlist<span class="who">Hostess</span></span></button>
-      <button data-view="manager"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Operations<span class="who">Managers</span></span></button>
-      <button data-view="kitchen"><svg viewBox="0 0 24 24"><path d="M6 13.9A4 4 0 1 1 8 6a5 5 0 0 1 8 0 4 4 0 1 1 2 7.9V20H6z"/><path d="M6 17h12"/></svg><span>Kitchen tickets<span class="who">Chefs</span></span></button>
-      <button data-view="tv"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>In-room TV<span class="who">Guests</span></span></button>
-      <button data-view="forecast"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 3"/><path d="M3 21h18"/></svg><span>Forecast &amp; pilot<span class="who">F&amp;B leadership</span></span></button>
-    </nav>
-    <p class="rail-foot">All guests, tables, orders and figures on this page are simulated. Nothing here comes from a real hotel.</p>
-  </aside>
+<header class="gbar">
+  <div class="wordmark"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#C29A45" stroke-width="2"/><path d="M13 13 L13 5 A8 8 0 0 1 20.4 16" fill="#C29A45"/></svg><span>Dine Intelligence</span></div>
+  <nav class="tabs" aria-label="Workspaces">
+    <button data-view="overview">Overview</button>
+    <button data-view="host">Host stand</button>
+    <button data-view="ops">Operations</button>
+    <button data-view="kitchen">Kitchen</button>
+    <button data-view="tv">In-room TV</button>
+    <button data-view="plan">Planning</button>
+  </nav>
+  <div class="prop">Mumbai pilot · <b>The Verandah</b></div>
+</header>
 
-  <main>
-    <div class="topbar">
-      <div class="mobile-brand">Dine Intelligence</div>
-      <div class="where"><b>The Verandah, breakfast</b><span>Pilot property, Mumbai · 25 tables, 86 seats · Sunday, high occupancy</span></div>
-      <div class="clock"><time id="clock">08:50</time><span id="clockNote">simulated time</span></div>
-      <div class="controls">
-        <div class="seg" role="group" aria-label="Simulation speed">
-          <button data-speed="1" aria-pressed="false">1×</button>
-          <button data-speed="10" aria-pressed="true">10×</button>
-          <button data-speed="60" aria-pressed="false">60×</button>
-        </div>
-        <button class="iconbtn" id="pause" aria-label="Pause simulation" title="Pause simulation"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-        <button class="iconbtn" id="restart" aria-label="Restart the morning" title="Restart the morning"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-        <button class="switch" id="auto" role="switch" aria-checked="true" title="When on, a simulated team seats parties, confirms requests and serves dishes. Turn it off to run the floor yourself."><i></i>Simulated team</button>
+<!-- ================= OVERVIEW ================= -->
+<section class="view" id="v-overview" aria-labelledby="h-ov">
+  <div class="ov-hero">
+    <h1 id="h-ov">One breakfast service, five screens.</h1>
+    <p>Each person in the morning rush has one question. Dine Intelligence gives each of them a screen built for where they stand and what they hold, and nothing else. All screens below run on the same live simulation of a busy Sunday.</p>
+  </div>
+  <div class="roles">
+    <article class="role">
+      <div class="dev"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 17h2"/></svg>iPad at the host stand, touch</div>
+      <p class="q">Who sits where, next?</p>
+      <div><h3>Essential</h3><ul><li>Live floor plan with predicted departures</li><li>One queue, each party with a suggested table</li><li>Seat, call or reset in one tap, with undo</li></ul></div>
+      <div><h3>Left out</h3><ul class="out"><li>Revenue, charts and targets</li></ul></div>
+      <button class="btn primary" data-goto="host">Open host stand</button>
+    </article>
+    <article class="role">
+      <div class="dev"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M1 20h22"/></svg>Laptop, checked every 15 minutes</div>
+      <p class="q">Is anything going wrong, and where?</p>
+      <div><h3>Essential</h3><ul><li>Exceptions first, each with where to act</li><li>Four service measures against target</li><li>Billing and revenue, for managers only</li></ul></div>
+      <div><h3>Left out</h3><ul class="out"><li>Seating controls</li></ul></div>
+      <button class="btn primary" data-goto="ops">Open operations</button>
+    </article>
+    <article class="role dark">
+      <div class="dev"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M8 21h8M12 17v4"/></svg>Wall screen at the pass, read from 2 m</div>
+      <p class="q">What do I cook next, and what's late?</p>
+      <div><h3>Essential</h3><ul><li>Tickets oldest first, coloured by age</li><li>All-day count of every dish</li><li>Allergies printed on the ticket</li></ul></div>
+      <div><h3>Left out</h3><ul class="out"><li>Guest names, bills and revenue</li></ul></div>
+      <button class="btn" data-goto="kitchen">Open kitchen screen</button>
+    </article>
+    <article class="role">
+      <div class="dev"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg>Room TV and remote, from the bed</div>
+      <p class="q">If I go down now, will I wait?</p>
+      <div><h3>Essential</h3><ul><li>Wait for my party size, per restaurant</li><li>Join the queue or reserve, one press</li><li>A clear "come down now" message</li></ul></div>
+      <div><h3>Left out</h3><ul class="out"><li>Other guests and internal figures</li></ul></div>
+      <button class="btn primary" data-goto="tv">Open TV screen</button>
+    </article>
+    <article class="role">
+      <div class="dev"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 6-8 3 3"/><path d="M3 21h18"/></svg>Desktop, weekly review</div>
+      <p class="q">How many covers, how many staff, is it working?</p>
+      <div><h3>Essential</h3><ul><li>Demand by day and half hour</li><li>Staffing plan for the next 7 days</li><li>Pilot scorecard: baseline and target</li></ul></div>
+      <div><h3>Left out</h3><ul class="out"><li>Live tables and tickets</li></ul></div>
+      <button class="btn primary" data-goto="plan">Open planning</button>
+    </article>
+  </div>
+  <div class="card journey">
+    <h2>One guest, through every screen</h2>
+    <ol>
+      <li><b>In-room TV</b>Room 1204 sees a 12-minute wait for two and joins the queue.</li>
+      <li><b>Host stand</b>The party appears with a Room TV tag. When T13 frees up, the hostess taps Call.</li>
+      <li><b>In-room TV</b>The screen says the table is ready and held for seven minutes.</li>
+      <li><b>Kitchen</b>Their order lands as a ticket, its colour changing as it ages.</li>
+      <li><b>Operations and planning</b>Their wait and the forecast's accuracy feed the morning's measures.</li>
+    </ol>
+  </div>
+  <p class="legal">Dine Intelligence is a student concept prototype for a proposed pilot in the Taj Hotels portfolio. It is not an IHCL product and is not endorsed by IHCL. Every name, table, order and figure is fictional and generated in your browser.</p>
+</section>
+
+<!-- ================= HOST ================= -->
+<section class="view" id="v-host" aria-label="Host stand">
+  <div class="hostbar" id="hostbar"></div>
+  <div class="host">
+    <div class="card floorwrap">
+      <div id="banner"></div>
+      <div id="floor"></div>
+      <div class="floor-foot"><span><i class="ring-key"></i>Ring: share of the predicted stay used. Red means overdue.</span><span>Times are estimates, not guarantees.</span></div>
+      <div id="sheet"></div>
+    </div>
+    <aside class="card queue" aria-label="Queue">
+      <div class="qhead">
+        <div class="qtabs" role="tablist" id="qtabs"></div>
+        <button class="btn primary" id="addToggle" aria-expanded="false">Add party</button>
+      </div>
+      <div class="addbox hide" id="addbox">
+        <form id="addForm">
+          <div class="sizes" id="addSizes" role="group" aria-label="Party size"></div>
+          <div class="row"><input id="addName" placeholder="Name or room number (optional)" autocomplete="off" aria-label="Name or room number"><button class="btn primary" type="submit">Add to queue</button></div>
+        </form>
+      </div>
+      <ul class="qlist" id="qlist"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= OPERATIONS ================= -->
+<section class="view" id="v-ops" aria-labelledby="h-ops">
+  <div class="vh">
+    <div><h1 id="h-ops">Operations</h1><p class="sub">What needs attention first, then how the service is doing against target.</p></div>
+    <div class="seg" role="group" aria-label="Signed in as">
+      <button data-role="fb" aria-pressed="true">F&amp;B manager</button>
+      <button data-role="chef" aria-pressed="false">Executive chef</button>
+    </div>
+  </div>
+  <div id="alerts"></div>
+  <div id="lock"></div>
+  <div class="measures" id="measures"></div>
+  <div class="ops2">
+    <div class="card chart"><header><h2>Occupancy this morning</h2><span class="small muted">07:00 to 11:00</span></header><div class="body"><div id="occChart"></div>
+      <div class="key"><span><i style="background:var(--occ)"></i>Actual</span><span><i style="background:var(--gold)"></i>Forecast from 06:00</span><span><i style="background:var(--res);opacity:.4;height:8px"></i>Parties waiting</span></div></div></div>
+    <div class="card"><header><h2>Forecast check</h2><span class="small muted">recent departures</span></header><div class="body" id="predLog"></div></div>
+  </div>
+  <div class="card"><header><h2>Tables in service</h2><span class="small muted" id="liveSub"></span></header><div class="body scroll-x" id="liveTables"></div></div>
+</section>
+
+<!-- ================= KITCHEN ================= -->
+<section class="view" id="v-kitchen" aria-labelledby="h-kit">
+  <div class="vh">
+    <div><h1 id="h-kit">Kitchen</h1><p class="sub">Oldest first. Tap a ticket when it's ready, tap again when it has left the pass.</p></div>
+    <div class="kbar" id="kbar"></div>
+  </div>
+  <div class="kitchen">
+    <div class="lanes">
+      <h2>Cooking <span class="n" id="nCook">0</span></h2><div class="tickets" id="tCook"></div>
+      <h2>At the pass <span class="n" id="nReady">0</span></h2><div class="tickets" id="tReady"></div>
+    </div>
+    <aside class="allday" aria-labelledby="h-ad"><h2 id="h-ad">All day</h2><p>Every dish still to cook, across all tickets.</p><ol id="allday"></ol></aside>
+  </div>
+</section>
+
+<!-- ================= TV ================= -->
+<section class="view" id="v-tv" aria-label="In-room TV">
+  <div class="tvwrap">
+    <div class="tv" id="tv">
+      <div class="tv-top">
+        <div><h2>Good morning, Fernandes family</h2><p>Room 1204 · Breakfast until 11:00</p></div>
+        <div class="tvclock" id="tvClock"></div>
+      </div>
+      <div class="tv-body">
+        <div class="venues" id="venues" role="group" aria-label="Restaurants"></div>
+        <div class="tv-panel" id="tvPanel"></div>
+      </div>
+      <div class="tv-foot"><span><kbd>◀ ▶ ▲ ▼</kbd> move <kbd>OK</kbd> select</span><span>Waiting times are estimates. Other guests' details are never shown.</span></div>
+    </div>
+    <div class="tvnote"><span>Use the arrow keys as the remote, or click. Joining the queue adds Room 1204 to the host stand.</span><span>Tip: switch the demo to 60× to see the table called within a minute.</span></div>
+  </div>
+</section>
+
+<!-- ================= PLANNING ================= -->
+<section class="view" id="v-plan" aria-labelledby="h-plan">
+  <div class="plan">
+    <div class="vh">
+      <div><h1 id="h-plan">Planning</h1><p class="sub">Expected breakfast demand, the team it needs, and whether the pilot is meeting its targets.</p></div>
+      <div class="seg" role="group" aria-label="Hotel occupancy">
+        <button data-occ="0.65" aria-pressed="false">Hotel 65% full</button>
+        <button data-occ="0.85" aria-pressed="true">85%</button>
+        <button data-occ="0.97" aria-pressed="false">Festive, 97%</button>
       </div>
     </div>
+    <div class="card" style="margin-bottom:16px"><header><h2>Next seven days</h2><span class="small muted">total covers and suggested breakfast team</span></header><div class="body"><div class="outlook" id="outlook"></div></div></div>
+    <div class="card"><header><h2>Covers per half hour</h2><span class="small muted">typical week at the selected occupancy</span></header><div class="body scroll-x"><div id="heat" style="min-width:640px"></div></div></div>
+    <div class="plan2">
+      <div class="card"><header><h2>Pilot scorecard</h2><span class="small muted">the seven measures in the proposal</span></header><div class="body scroll-x" id="score"></div></div>
+      <div class="card"><header><h2>Pilot properties</h2><span class="small muted">breakfast first</span></header><div class="body scroll-x" id="sites"></div></div>
+    </div>
+    <div class="card pad"><h2 style="margin-bottom:14px">How the forecast works</h2>
+      <div class="how">
+        <div><h3>It learns from</h3><p>Seating and departure times, party size, reservations, order progress from POS and kitchen, hotel occupancy and day of week.</p></div>
+        <div><h3>It predicts</h3><p>When each occupied table will free up, how long a new party will wait, and how many covers each half hour will bring.</p></div>
+        <div><h3>People decide</h3><p>The hostess chooses who sits where. Guests see estimates, never other guests' details or revenue.</p></div>
+      </div>
+    </div>
+    <p class="legal">Concept prototype with simulated data. Not an IHCL product.</p>
+  </div>
+</section>
 
-    <!-- HOST -->
-    <section class="view on" id="v-host" aria-labelledby="h-host">
-      <div class="vhead">
-        <div><h1 id="h-host">Floor and waitlist</h1><p class="muted">Each ring shows how far a table is through its predicted stay. Seating stays your call: suggestions only appear when a table fits the party.</p></div>
-      </div>
-      <div class="host">
-        <div>
-          <div class="legend" id="legend"></div>
-          <div class="floor"><div id="floor"></div>
-            <div class="floor-note"><span>Select a table to see its forecast and actions.</span><span>Predicted times are estimates, not guarantees.</span></div>
-          </div>
-        </div>
-        <div class="side">
-          <div class="panel detail" id="detail"></div>
-          <div class="panel">
-            <header><h2 id="wlTitle">Waitlist</h2><span class="small muted" id="wlSub"></span></header>
-            <form class="addform" id="addParty">
-              <label class="sr" for="apName" hidden>Guest name</label>
-              <input id="apName" placeholder="Guest name or room" autocomplete="off" aria-label="Guest name or room">
-              <select id="apSize" aria-label="Party size"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select>
-              <button class="btn" type="submit">Add</button>
-            </form>
-            <ul class="wl" id="waitlist"></ul>
-          </div>
-          <div class="panel">
-            <header><h2>Reservations</h2><span class="small muted">next 2 hours</span></header>
-            <ul class="wl" id="resList"></ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MANAGER -->
-    <section class="view" id="v-manager" aria-labelledby="h-man">
-      <div class="vhead">
-        <div><h1 id="h-man">Operations</h1><p class="muted">Live occupancy, billing status, kitchen delays and how well the model is predicting. What you see depends on your role.</p></div>
-        <div class="seg" role="group" aria-label="View as">
-          <button data-role="gm" aria-pressed="true">General manager</button>
-          <button data-role="fb" aria-pressed="false">F&amp;B manager</button>
-          <button data-role="chef" aria-pressed="false">Chef</button>
-        </div>
-      </div>
-      <div id="manLock"></div>
-      <div class="kpis" id="kpis"></div>
-      <div class="grid2">
-        <div class="panel chart"><header><h2>Table occupancy this morning</h2><span class="small muted">07:00 to 11:00</span></header><div id="occChart"></div>
-          <div class="key"><span><i style="background:var(--occ)"></i>Actual</span><span><i style="background:var(--gold)"></i>Forecast made at 06:00</span><span><i style="background:var(--res);opacity:.5;height:8px"></i>Parties waiting</span></div></div>
-        <div class="panel"><header><h2>Prediction check</h2><span class="small muted">last departures</span></header><div id="predLog"></div></div>
-      </div>
-      <div class="panel"><header><h2>Tables in service</h2><span class="small muted" id="liveSub"></span></header><div class="scroll-x" id="liveTables"></div></div>
-    </section>
-
-    <!-- KITCHEN -->
-    <section class="view" id="v-kitchen" aria-labelledby="h-kit">
-      <div class="vhead">
-        <div><h1 id="h-kit">Kitchen tickets</h1><p class="muted">Orders from seated tables, oldest first. A ticket turns red after 15 minutes. Billing and revenue are hidden for this role.</p></div>
-      </div>
-      <div class="kstats" id="kstats"></div>
-      <div class="board">
-        <div class="col"><h2>Cooking <span class="n" id="nCook">0</span></h2><div class="tickets" id="tCook"></div></div>
-        <div class="col"><h2>Ready at the pass <span class="n" id="nReady">0</span></h2><div class="tickets" id="tReady"></div></div>
-      </div>
-    </section>
-
-    <!-- TV -->
-    <section class="view" id="v-tv" aria-labelledby="h-tv">
-      <div class="vhead">
-        <div><h1 id="h-tv">In-room TV</h1><p class="muted">What a guest in room 1204 sees before coming down. Joining the queue here adds the party to the hostess waitlist.</p></div>
-      </div>
-      <div class="tvwrap">
-        <div class="tv" id="tv">
-          <div class="tv-top">
-            <div><h2>Good morning, Fernandes family</h2><p>Room 1204 · Breakfast is served until 11:00</p></div>
-            <div class="tvclock" id="tvClock">08:50<small>Sunday</small></div>
-          </div>
-          <div class="tv-body">
-            <div class="venues" id="venues" role="group" aria-label="Restaurants"></div>
-            <div class="tv-panel" id="tvPanel"></div>
-          </div>
-          <div class="tv-foot">Waiting times are estimates and can change. We never show other guests' details.</div>
-        </div>
-        <div class="panel remote">
-          <h2>Try it</h2>
-          <ol>
-            <li>Use the arrow keys like a TV remote, or click.</li>
-            <li>Join the queue for The Verandah.</li>
-            <li>Open Floor &amp; waitlist: your party is listed with a Room TV tag.</li>
-            <li>When a table frees up, the TV tells you to come down.</li>
-          </ol>
-          <p class="small muted">Speed up time with 60× to see the whole journey in under a minute.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FORECAST -->
-    <section class="view" id="v-forecast" aria-labelledby="h-fc">
-      <div class="vhead">
-        <div><h1 id="h-fc">Forecast and pilot</h1><p class="muted">Expected breakfast demand for planning staff and tables, and how the pilot will be judged against its baseline.</p></div>
-        <div class="seg" role="group" aria-label="Hotel occupancy level">
-          <button data-occ="0.65" aria-pressed="false">Occupancy 65%</button>
-          <button data-occ="0.85" aria-pressed="true">85%</button>
-          <button data-occ="0.97" aria-pressed="false">Festive 97%</button>
-        </div>
-      </div>
-      <div class="panel" style="margin-bottom:20px"><header><h2>Covers expected per half hour</h2><span class="small muted">by day of week, at the selected hotel occupancy</span></header><div class="scroll-x"><div id="heat" style="min-width:640px"></div></div></div>
-      <div class="panel" style="margin-bottom:20px"><header><h2>Next seven days</h2><span class="small muted">peak covers and suggested breakfast team</span></header><div id="outlook" class="outlook"></div></div>
-      <div class="grid2">
-        <div class="panel"><header><h2>Pilot scorecard</h2><span class="small muted">baseline vs. this simulated morning</span></header><div class="scroll-x" id="score"></div>
-          <p class="small muted" style="margin-top:10px">No improvement is claimed until the pilot has been measured against at least four weeks of baseline data.</p></div>
-        <div class="panel"><header><h2>Pilot properties</h2><span class="small muted">phased, breakfast first</span></header><div class="scroll-x" id="sites"></div></div>
-      </div>
-      <div class="panel"><header><h2>How the forecast works</h2></header>
-        <div class="how">
-          <div><h3>What it learns from</h3><p>Seating and departure times, party size, reservations, order progress from the POS and kitchen, hotel occupancy and day of week.</p></div>
-          <div><h3>What it predicts</h3><p>When each occupied table is likely to free up, how long a new party will wait, and how many covers to expect per half hour.</p></div>
-          <div><h3>Who stays in control</h3><p>The hostess decides who sits where. Guests see waiting estimates, never other guests' details or internal revenue.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="notice">Dine Intelligence is a student concept prototype for a proposed pilot in the Taj Hotels portfolio. It is not an IHCL product and is not endorsed by IHCL. Every name, table, order and figure is fictional and generated in your browser.</footer>
-  </main>
+<div class="dock" role="region" aria-label="Demo controls">
+  <span class="lab">Demo</span>
+  <time id="dockClock">08:50</time>
+  <div class="seg" role="group" aria-label="Simulation speed">
+    <button data-speed="1" aria-pressed="false">1×</button>
+    <button data-speed="10" aria-pressed="true">10×</button>
+    <button data-speed="60" aria-pressed="false">60×</button>
+  </div>
+  <button class="iconbtn" id="pause" aria-label="Pause simulation" title="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+  <button class="iconbtn" id="restart" aria-label="Restart the morning" title="Restart the morning"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button class="switch" id="auto" role="switch" aria-checked="true" title="A simulated team seats parties and serves dishes. Turn off to run the floor and kitchen yourself."><i></i>Simulated staff</button>
 </div>
+<div id="toastHost" aria-live="polite"></div>
 
 <script>
 "use strict";
-/* ============ helpers ============ */
+/* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 let R;
@@ -416,8 +563,8 @@ const randn = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); 
 const pick = a => a[Math.floor(R() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hhmm = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = ((m % 60) + 60) % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
-const mins = m => { m = Math.max(0, Math.round(m)); return m < 1 ? "1 min" : m + " min"; };
 const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const plural = (n, a, b) => n + " " + (n === 1 ? a : b);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function patch(el, html){
   if (el._h === html) return;
@@ -427,32 +574,32 @@ function patch(el, html){
   if (k) { const n = el.querySelector(`[data-k="${k}"]`); if (n) n.focus(); }
 }
 
-/* ============ static data ============ */
+/* ================= static data ================= */
 const TABLES = [
-  ["T1",2,80,112,"Window"],["T2",2,170,112,"Window"],["T3",4,272,112,"Window"],["T4",4,384,112,"Window"],["T5",2,484,112,"Window"],["T6",2,574,112,"Window"],["T7",4,672,112,"Window"],
-  ["T8",4,112,250,"Main hall"],["T9",6,252,250,"Main hall"],["T10",4,392,250,"Main hall"],["T11",6,532,250,"Main hall"],["T12",4,672,250,"Main hall"],
-  ["T13",2,100,384,"Main hall"],["T14",4,212,384,"Main hall"],["T15",4,342,384,"Main hall"],["T16",2,452,384,"Main hall"],["T17",4,562,384,"Main hall"],["T18",2,672,384,"Main hall"],
-  ["T19",2,832,140,"Terrace"],["T20",2,922,140,"Terrace"],["T21",4,877,265,"Terrace"],["T22",4,877,390,"Terrace"],["T23",2,832,512,"Terrace"],["T24",2,922,512,"Terrace"],
-  ["T25",8,155,512,"Private alcove"]
+  ["T1",2,80,112,"window"],["T2",2,170,112,"window"],["T3",4,272,112,"window"],["T4",4,384,112,"window"],["T5",2,484,112,"window"],["T6",2,574,112,"window"],["T7",4,672,112,"window"],
+  ["T8",4,112,250,"main hall"],["T9",6,252,250,"main hall"],["T10",4,392,250,"main hall"],["T11",6,532,250,"main hall"],["T12",4,672,250,"main hall"],
+  ["T13",2,100,384,"main hall"],["T14",4,212,384,"main hall"],["T15",4,342,384,"main hall"],["T16",2,452,384,"main hall"],["T17",4,562,384,"main hall"],["T18",2,672,384,"main hall"],
+  ["T19",2,832,140,"terrace"],["T20",2,922,140,"terrace"],["T21",4,877,265,"terrace"],["T22",4,877,390,"terrace"],["T23",2,832,512,"terrace"],["T24",2,922,512,"terrace"],
+  ["T25",8,155,512,"private alcove"]
 ];
 const SEATS = TABLES.reduce((a, t) => a + t[1], 0);
 const NAMES = ["Mehta","Kapoor","Iyer","Fernandes","Sharma","Nair","Bose","Chen","Müller","Laurent","Okafor","Smith","Rossi","Tanaka","Khan","Das","Reddy","Banerjee","Pereira","Malhotra","Sato","Schmidt","Dubois","Gupta","Pillai","Shah","Verma","Ali","Joshi","Menon","Wong","García","Desai","Kulkarni","Thomas","Hughes"];
-const MENU = ["Akuri on toast","Masala dosa","Eggs Benedict","Kanda poha","Appam and vegetable stew","Aloo paratha","Bircher muesli","Idli and sambar","Fruit platter","Masala omelette","Buttermilk pancakes","Parsi-style eggs","Upma","Avocado toast","Chole bhature"];
+const MENU = ["Akuri on toast","Masala dosa","Eggs Benedict","Kanda poha","Appam and stew","Aloo paratha","Bircher muesli","Idli and sambar","Fruit platter","Masala omelette","Buttermilk pancakes","Parsi-style eggs","Upma","Avocado toast","Chole bhature"];
 const NOTES = ["No onion or garlic","Nut allergy","Gluten-free","Less spicy","Vegan"];
 const OUTLETS = [
-  { id: "verandah", name: "The Verandah", desc: "All-day dining · buffet and à la carte", live: true },
+  { id: "verandah", name: "The Verandah", desc: "Buffet and à la carte", live: true },
   { id: "terrace", name: "Garden Terrace", desc: "Continental and South Indian, outdoors" },
-  { id: "cafe", name: "Lobby Café", desc: "Coffee, pastries and light plates" }
+  { id: "cafe", name: "Lobby Café", desc: "Coffee, pastries, light plates" }
 ];
 
-/* ============ model ============ */
-const OPEN = 7 * 60, LAST_SEAT = 10 * 60 + 45;
-const estDur = size => 41 + 6 * size;                       // model's expected stay at seating
-function lambda(t){                                           // arrivals per minute (Sunday, 85% occupancy)
+/* ================= simulation model ================= */
+const OPEN = 7 * 60, LAST_SEAT = 10 * 60 + 45, CLOSE = 11 * 60;
+const estDur = size => 41 + 6 * size;
+function lambda(t){
   if (t < OPEN || t > LAST_SEAT) return 0;
   return 0.07 + 0.43 * Math.exp(-((t - 545) ** 2) / (2 * 46 ** 2));
 }
-function forecastOcc(t){                                      // forecast curve published at 06:00
+function forecastOcc(t){
   if (t < OPEN) return 0;
   const g = Math.exp(-((t - 575) ** 2) / (2 * 62 ** 2));
   const ramp = clamp((t - OPEN) / 50, 0, 1);
@@ -460,63 +607,53 @@ function forecastOcc(t){                                      // forecast curve 
 }
 
 let S;
+const UI = { view: "overview", sel: null, match: null, walkin: false, addOpen: false, addSize: 2, tab: "waiting", role: "fb", occLevel: 0.85, toast: null };
+
 function newState(){
   seedRng(20261206);
   S = {
     t: 6 * 60 + 45, speed: 10, running: true, auto: true,
     tables: TABLES.map(([id, cap, x, y, zone]) => ({ id, cap, x, y, zone, state: "free" })),
     waitlist: [], reservations: [], tickets: [], done: [], seated: [], resets: [], history: [],
-    walkaways: 0, covers: 0, revenue: 0, nid: 1, lastHist: 0, sel: null,
-    me: { size: 2, venue: "verandah", room: "1204", name: "Fernandes", partyId: null, resId: null, slot: null, seatedTable: null },
-    role: "gm", occLevel: 0.85
+    walkaways: 0, covers: 0, revenue: 0, nid: 1, lastHist: 0,
+    me: { size: 2, venue: "verandah", room: "1204", name: "Fernandes" }
   };
-  const resTimes = [[495,"Kapoor",4,"Phone"],[525,"Laurent",2,"Concierge"],[540,"Banerjee",6,"Phone"],[555,"Tanaka",2,"Concierge"],[570,"Okafor",4,"Phone"],[600,"Desai",8,"Events team"],[615,"Hughes",2,"Phone"],[630,"Pillai",3,"Concierge"]];
-  for (const [time, name, size, source] of resTimes) S.reservations.push({ id: S.nid++, name, size, time, source, status: "confirmed", room: String(Math.floor(rand(3, 21)) * 100 + Math.floor(rand(1, 40))) });
-  // run the early morning so the floor is already busy
+  const res = [[495,"Kapoor",4,"Phone"],[525,"Laurent",2,"Concierge"],[540,"Banerjee",6,"Phone"],[555,"Tanaka",2,"Concierge"],[570,"Okafor",4,"Phone"],[600,"Desai",8,"Events team"],[615,"Hughes",2,"Phone"],[630,"Pillai",3,"Concierge"]];
+  for (const [time, name, size, source] of res) S.reservations.push({ id: S.nid++, name, size, time, source, status: "confirmed", room: String(Math.floor(rand(3, 21)) * 100 + Math.floor(rand(1, 40))) });
   while (S.t < 8 * 60 + 50) step(0.25);
 }
-
-function newParty(o){
-  return Object.assign({ id: S.nid++, joinedAt: S.t }, o);
-}
+const newParty = o => Object.assign({ id: S.nid++, joinedAt: S.t }, o);
 function addArrival(){
   const r = R();
   const size = r < .1 ? 1 : r < .55 ? 2 : r < .7 ? 3 : r < .9 ? 4 : r < .95 ? 5 : 6;
-  const tv = R() < 0.3;
-  const resident = tv || R() < 0.8;
+  const tv = R() < 0.3, resident = tv || R() < 0.8;
   S.waitlist.push(newParty({ name: pick(NAMES), size, room: resident ? String(Math.floor(rand(2, 22)) * 100 + Math.floor(rand(1, 40))) : null, source: tv ? "Room TV" : "Host desk", remote: tv }));
 }
-
-function predicted(tb){
-  const el = S.t - tb.seatedAt;
-  const w = Math.pow(clamp(el / tb.trueDur, 0, 1), 1.5) * 0.9;
-  return tb.seatedAt + tb.est0 * (1 - w) + tb.trueDur * w;
-}
-function band(tb){ const w = Math.pow(clamp((S.t - tb.seatedAt) / tb.trueDur, 0, 1), 1.5) * 0.9; return 9 * (1 - w) + 1.5; }
+const wOf = tb => Math.pow(clamp((S.t - tb.seatedAt) / tb.trueDur, 0, 1), 1.5) * 0.9;
+const predicted = tb => { const w = wOf(tb); return tb.seatedAt + tb.est0 * (1 - w) + tb.trueDur * w; };
+const band = tb => 9 * (1 - wOf(tb)) + 1.5;
 function stage(tb){
   const f = (S.t - tb.seatedAt) / tb.trueDur;
-  return f < 0.12 ? "Ordering" : f < 0.8 ? "Dining" : f < 0.93 ? "Bill requested" : "Bill paid";
+  return f < 0.12 ? "Ordering" : f < 0.8 ? "Dining" : f < 0.93 ? "Bill requested" : "Paid";
 }
 function availAt(tb){
   if (tb.state === "free") return S.t;
-  if (tb.state === "clean") return tb.resetEnd;
+  if (tb.state === "clean") return Math.max(S.t, tb.resetEnd);
   if (tb.state === "occ") return Math.max(S.t + 1, predicted(tb)) + 6;
   if (tb.state === "res") return tb.hold.until + estDur(tb.hold.party.size) + 6;
   return S.t;
 }
-function fits(tb, size){ return tb.cap >= size; }
-
-/* greedy plan: who gets which table and when */
+const fits = (tb, size) => tb.cap >= size;
 function plan(extra){
   const slots = S.tables.map(tb => ({ tb, at: availAt(tb) }));
   const list = extra ? [...S.waitlist, extra] : S.waitlist;
   const out = {};
   for (const p of list) {
-    let best = null, bestScore = Infinity;
+    let best = null, bs = Infinity;
     for (const s of slots) {
       if (!fits(s.tb, p.size)) continue;
-      const score = Math.max(s.at, S.t) + (s.tb.cap - p.size) * 2.5;
-      if (score < bestScore) { bestScore = score; best = s; }
+      const sc = Math.max(s.at, S.t) + (s.tb.cap - p.size) * 2.5;
+      if (sc < bs) { bs = sc; best = s; }
     }
     if (!best) { out[p.id] = null; continue; }
     const start = Math.max(best.at, S.t);
@@ -530,14 +667,12 @@ function bestFreeTable(size, allowBig){
   for (const tb of S.tables) if (tb.state === "free" && fits(tb, size) && (allowBig || tb.cap - size <= 2)) if (!best || tb.cap < best.cap) best = tb;
   return best;
 }
-
 function occupy(tb, party){
-  tb.state = "occ"; tb.party = party; tb.seatedAt = S.t; tb.hold = null;
+  Object.assign(tb, { state: "occ", party, seatedAt: S.t, hold: null, p15: null, second: false });
   tb.trueDur = clamp((38 + 6 * party.size) * Math.exp(0.2 * randn()), 24, 115);
   tb.est0 = estDur(party.size); tb.firstPred = S.t + tb.est0;
   tb.bill = party.size * rand(2300, 3500);
-  tb.ticketAt = S.t + rand(3, 7); tb.second = false;
-  if (party.mine) S.me.seatedTable = tb.id;
+  tb.ticketAt = S.t + rand(3, 7);
 }
 function seat(party, tb){
   S.waitlist = S.waitlist.filter(p => p.id !== party.id);
@@ -547,310 +682,325 @@ function seat(party, tb){
 }
 function finish(tb){
   const end = S.t;
-  S.done.push({ id: tb.id, size: tb.party.size, seatedAt: tb.seatedAt, end, firstPred: tb.firstPred, err: end - tb.firstPred, bill: tb.bill, dur: end - tb.seatedAt });
+  S.done.push({ id: tb.id, size: tb.party.size, end, firstPred: tb.firstPred, err0: end - tb.firstPred, err15: end - (tb.p15 ?? tb.firstPred), bill: tb.bill, dur: end - tb.seatedAt });
   S.revenue += tb.bill; S.covers += tb.party.size;
   S.tickets.forEach(k => { if (k.table === tb.id && !k.servedAt) k.servedAt = S.t; });
-  tb.state = "clean"; tb.cleanStart = S.t; tb.resetEnd = S.t + rand(4, 9.5); tb.party = null;
+  Object.assign(tb, { state: "clean", cleanStart: S.t, resetEnd: S.t + rand(4, 9.5), party: null });
 }
-function makeReady(tb){
-  S.resets.push(S.t - tb.cleanStart);
-  tb.state = "free";
-}
+function makeReady(tb){ S.resets.push(S.t - tb.cleanStart); tb.state = "free"; }
 function createTicket(tb){
   const n = tb.second ? Math.max(1, Math.round(tb.party.size / 2)) : tb.party.size;
-  const items = [];
-  for (let i = 0; i < n; i++) items.push(pick(MENU));
   const merged = {};
-  items.forEach(i => merged[i] = (merged[i] || 0) + 1);
-  const load = S.tickets.filter(k => !k.readyAt || k.readyAt > S.t).length;
+  for (let i = 0; i < n; i++) { const d = pick(MENU); merged[d] = (merged[d] || 0) + 1; }
+  const load = S.tickets.filter(k => !k.servedAt).length;
   S.tickets.push({ id: S.nid++, table: tb.id, covers: tb.party.size, items: Object.entries(merged), note: R() < 0.22 ? pick(NOTES) : null,
     placedAt: S.t, readyAt: S.t + rand(6, 12.5) * (1 + 0.35 * load / 10), servedAt: null });
 }
-
 function step(dt){
   S.t += dt;
   const t = S.t;
   if (R() < lambda(t) * dt) addArrival();
-
   for (const tb of S.tables) {
     if (tb.state === "occ") {
       if (tb.ticketAt && t >= tb.ticketAt) {
         createTicket(tb);
         if (!tb.second && R() < 0.55) { tb.second = true; tb.ticketAt = tb.seatedAt + tb.trueDur * 0.42; } else tb.ticketAt = null;
       }
-      if (t >= tb.seatedAt + tb.trueDur) finish(tb);
-    } else if (tb.state === "clean" && t >= tb.resetEnd) makeReady(tb);
-    else if (tb.state === "res" && t >= tb.hold.until) occupy(tb, tb.hold.party);
+      if (tb.p15 == null && t >= tb.seatedAt + tb.trueDur - 15) tb.p15 = predicted(tb);
+      if (t >= tb.seatedAt + tb.trueDur && (S.auto || t >= tb.seatedAt + tb.trueDur)) finish(tb);
+    } else if (tb.state === "clean" && t >= tb.resetEnd && S.auto) makeReady(tb);
+    else if (tb.state === "res" && t >= tb.hold.until && S.auto) occupy(tb, tb.hold.party);
   }
-
   for (const r of S.reservations) {
     if (r.status === "requested" && S.auto && t - r.requestedAt >= 2) r.status = "confirmed";
     if (r.status === "confirmed" && !r.table && t >= r.time - 15) {
       const tb = bestFreeTable(r.size, true);
       if (tb) { r.table = tb.id; tb.state = "res"; tb.hold = { party: newParty({ name: r.name, size: r.size, room: r.room, source: "Reservation", mine: r.mine }), until: r.time, kind: "res", resId: r.id }; r.status = "held"; }
     }
-    if (r.status === "held" && t >= r.time) r.status = "seated";
+    if (r.status === "held") { const tb = S.tables.find(x => x.id === r.table); if (!tb || tb.state !== "res" || tb.hold.resId !== r.id) r.status = "seated"; }
   }
-
   for (const k of S.tickets) if (S.auto && !k.servedAt && t >= k.readyAt + 1.5) k.servedAt = t;
   if (S.tickets.length > 400) S.tickets = S.tickets.filter(k => !k.servedAt || t - k.servedAt < 30);
-
-  if (S.auto) {
-    for (const p of [...S.waitlist]) {
-      if (t - p.joinedAt < 1.5) continue;
-      const tb = bestFreeTable(p.size, t - p.joinedAt > 12);
-      if (tb) seat(p, tb);
-    }
+  if (S.auto) for (const p of [...S.waitlist]) {
+    if (t - p.joinedAt < 1.5) continue;
+    const tb = bestFreeTable(p.size, t - p.joinedAt > 12);
+    if (tb) seat(p, tb);
   }
-  for (const p of [...S.waitlist]) {
-    if (!p.mine && t - p.joinedAt > 30 && R() < 0.025 * dt) { S.waitlist = S.waitlist.filter(x => x !== p); S.walkaways++; }
-  }
-
+  for (const p of [...S.waitlist]) if (!p.mine && t - p.joinedAt > 30 && R() < 0.025 * dt) { S.waitlist = S.waitlist.filter(x => x !== p); S.walkaways++; }
   if (t - S.lastHist >= 5) {
     S.lastHist = Math.floor(t / 5) * 5;
-    const occ = S.tables.filter(x => x.state === "occ" || x.state === "res").length;
-    S.history.push({ t: S.lastHist, occ: occ / S.tables.length, wait: S.waitlist.length });
+    S.history.push({ t: S.lastHist, occ: S.tables.filter(x => x.state === "occ" || x.state === "res").length / S.tables.length, wait: S.waitlist.length });
   }
 }
 
-/* ============ metrics ============ */
+/* ================= metrics ================= */
 function metrics(){
-  const t = S.t;
-  const occT = S.tables.filter(x => x.state === "occ");
+  const t = S.t, occT = S.tables.filter(x => x.state === "occ");
   const seatsUsed = occT.reduce((a, x) => a + x.party.size, 0);
   const recent = S.seated.filter(s => t - s.at <= 60);
   const avgWait = recent.length ? recent.reduce((a, s) => a + s.wait, 0) / recent.length : 0;
   const d = S.done;
-  const within = d.length ? d.filter(x => Math.abs(x.err) <= 5).length / d.length : 0;
-  const mae = d.length ? d.reduce((a, x) => a + Math.abs(x.err), 0) / d.length : 0;
+  const within15 = d.length ? d.filter(x => Math.abs(x.err15) <= 5).length / d.length : 0;
+  const within0 = d.length ? d.filter(x => Math.abs(x.err0) <= 5).length / d.length : 0;
   const reset = S.resets.length ? S.resets.reduce((a, b) => a + b, 0) / S.resets.length : 0;
   const hours = d.reduce((a, x) => a + x.dur, 0) / 60;
   const revph = hours ? d.reduce((a, x) => a + x.bill, 0) / hours : 0;
-  const openBills = occT.reduce((a, x) => a + x.bill, 0);
   const kOpen = S.tickets.filter(k => !k.servedAt);
-  const kLate = kOpen.filter(k => t - k.placedAt > 15).length;
-  const served = S.tickets.filter(k => k.servedAt);
-  const kAvg = served.length ? served.slice(-40).reduce((a, k) => a + (k.servedAt - k.placedAt), 0) / Math.min(40, served.length) : 0;
-  return { occTables: occT.length, occPct: (occT.length + S.tables.filter(x => x.state === "res").length) / S.tables.length, seatsUsed, seatUtil: seatsUsed / SEATS,
-    avgWait, within, mae, reset, revph, openBills, kOpen: kOpen.length, kLate, kAvg, recentN: recent.length };
+  const served = S.tickets.filter(k => k.servedAt).slice(-40);
+  const kAvg = served.length ? served.reduce((a, k) => a + (k.servedAt - k.placedAt), 0) / served.length : 0;
+  return { occTables: occT.length, held: S.tables.filter(x => x.state === "res").length,
+    occPct: S.tables.filter(x => x.state === "occ" || x.state === "res").length / S.tables.length,
+    seatsUsed, avgWait, within15, within0, reset, revph, openBills: occT.reduce((a, x) => a + x.bill, 0),
+    kOpen: kOpen.length, kLate: kOpen.filter(k => t - k.placedAt > 15).length, kAvg, recentN: recent.length };
 }
 
-/* ============ rendering: floor ============ */
-const ST = { free: ["Available", "var(--free)", "var(--free-bg)"], occ: ["Occupied", "var(--occ)", "var(--occ-bg)"], res: ["Reserved", "var(--res)", "var(--res-bg)"], clean: ["Being reset", "var(--clean)", "var(--clean-bg)"] };
-function dims(cap){ return cap <= 2 ? { r: 23 } : cap <= 4 ? { w: 52, h: 52 } : cap <= 6 ? { w: 88, h: 52 } : { w: 124, h: 56 }; }
+/* ================= undo + toast ================= */
+let toastTimer;
+function commit(msg, fn){
+  const snap = structuredClone(S);
+  fn();
+  showToast(msg, snap);
+  render();
+}
+function showToast(msg, snap, warn){
+  UI.toast = { msg, snap, warn };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { UI.toast = null; renderToast(); }, snap ? 6000 : 3500);
+  renderToast();
+}
+function renderToast(){
+  const t = UI.toast;
+  $("#toastHost").innerHTML = t ? `<div class="toast ${t.warn ? "warn" : ""}"><span>${esc(t.msg)}</span>${t.snap ? `<button data-act="undo">Undo</button>` : ""}</div>` : "";
+}
+
+/* ================= host stand ================= */
+const ST = { free: ["Free", "var(--free)", "var(--free-bg)"], occ: ["Seated", "var(--occ)", "var(--occ-bg)"], res: ["Held", "var(--res)", "var(--res-bg)"], clean: ["Resetting", "var(--clean)", "var(--clean-bg)"] };
+const dims = cap => cap <= 2 ? { r: 24 } : cap <= 4 ? { w: 54, h: 54 } : cap <= 6 ? { w: 90, h: 54 } : { w: 126, h: 58 };
 function chairs(tb){
   const d = dims(tb.cap), out = [];
-  if (d.r) { out.push([tb.x - d.r - 9, tb.y], [tb.x + d.r + 9, tb.y]); }
-  else {
-    const per = tb.cap / 2;
-    for (let i = 0; i < per; i++) {
-      const x = tb.x - d.w / 2 + (d.w / per) * (i + 0.5);
-      out.push([x, tb.y - d.h / 2 - 9], [x, tb.y + d.h / 2 + 9]);
-    }
-  }
+  if (d.r) return [[tb.x - d.r - 10, tb.y], [tb.x + d.r + 10, tb.y]];
+  const per = tb.cap / 2;
+  for (let i = 0; i < per; i++) { const x = tb.x - d.w / 2 + (d.w / per) * (i + 0.5); out.push([x, tb.y - d.h / 2 - 10], [x, tb.y + d.h / 2 + 10]); }
   return out;
 }
 function tableSub(tb){
-  if (tb.state === "occ") { const r = predicted(tb) - S.t; return r > 0.5 ? "~" + Math.round(r) + "m" : "due"; }
+  if (tb.state === "occ") { const r = predicted(tb) - S.t; return r > 0.5 ? Math.round(r) + " min" : "due"; }
   if (tb.state === "clean") return "reset";
-  if (tb.state === "res") return tb.hold.kind === "remote" ? "Rm " + (tb.hold.party.room || "") : hhmm(tb.hold.until);
+  if (tb.state === "res") return tb.hold.kind === "remote" ? "called" : hhmm(tb.hold.until);
   return tb.cap + " seats";
 }
-function renderFloor(){
-  let s = `<svg viewBox="0 0 1000 620" role="group" aria-label="Floor plan of The Verandah">
-  <defs><pattern id="sea" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 8 Q3 5 6 8 T12 8" fill="none" stroke="#B9D3DA" stroke-width="1.2"/></pattern></defs>
-  <rect x="10" y="10" width="980" height="600" rx="18" fill="#FAFBFA" stroke="#C7D0CC" stroke-width="2"/>
-  <rect x="10" y="10" width="760" height="40" rx="18" fill="url(#sea)" opacity=".9"/>
-  <text x="30" y="36" font-size="13" fill="#4E7A86" font-family="Figtree">Sea-facing windows</text>
-  <rect x="770" y="60" width="210" height="540" rx="14" fill="#F1F6EF" stroke="#B9CDB2" stroke-dasharray="6 5"/>
-  <text x="790" y="86" font-size="13" fill="#5C7A55" font-family="Figtree">Terrace</text>
-  <rect x="30" y="448" width="252" height="148" rx="12" fill="none" stroke="#C7D0CC" stroke-dasharray="4 5"/>
-  <text x="44" y="470" font-size="13" fill="#7F9093" font-family="Figtree">Private alcove</text>
-  <rect x="330" y="522" width="330" height="46" rx="10" fill="#EEF0EC" stroke="#C7D0CC"/>
-  <text x="495" y="550" font-size="13" text-anchor="middle" fill="#566A6E" font-family="Figtree">Buffet and live counters</text>
-  <rect x="690" y="560" width="60" height="30" rx="6" fill="#132A30"/><text x="720" y="580" font-size="11" text-anchor="middle" fill="#fff" font-family="Figtree">Host</text>
-  <path d="M690 610 h60" stroke="#FAFBFA" stroke-width="6"/>`;
-  for (const tb of S.tables) {
-    const [label, col, bg] = ST[tb.state];
-    const d = dims(tb.cap), sel = S.sel === tb.id;
-    const ringR = d.r ? d.r + 9 : Math.hypot(d.w, d.h) / 2 + 6;
-    s += `<g class="tb" data-act="sel" data-id="${tb.id}" data-k="tb-${tb.id}" tabindex="0" role="button" aria-label="Table ${tb.id}, ${tb.cap} seats, ${label}${tb.state === "occ" ? ", predicted free at " + hhmm(predicted(tb)) : ""}">`;
-    if (tb.state === "occ") {
-      const frac = clamp((S.t - tb.seatedAt) / Math.max(1, predicted(tb) - tb.seatedAt), 0, 1);
-      const C = 2 * Math.PI * ringR;
-      s += `<circle cx="${tb.x}" cy="${tb.y}" r="${ringR}" fill="none" stroke="#E4EAE8" stroke-width="4"/>
-        <circle cx="${tb.x}" cy="${tb.y}" r="${ringR}" fill="none" stroke="${frac >= 1 ? "var(--late)" : col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${tb.x} ${tb.y})"/>`;
-    }
-    for (const [cx, cy] of chairs(tb)) s += `<circle cx="${cx}" cy="${cy}" r="6" fill="${tb.state === "occ" ? col : "#D6DDDA"}" opacity="${tb.state === "occ" ? .55 : 1}"/>`;
-    if (sel) s += `<circle cx="${tb.x}" cy="${tb.y}" r="${ringR + 9}" fill="none" stroke="#132A30" stroke-width="2" stroke-dasharray="4 4"/>`;
-    s += d.r ? `<circle class="shape" cx="${tb.x}" cy="${tb.y}" r="${d.r}" fill="${bg}" stroke="${col}" stroke-width="2"/>`
-             : `<rect class="shape" x="${tb.x - d.w / 2}" y="${tb.y - d.h / 2}" width="${d.w}" height="${d.h}" rx="8" fill="${bg}" stroke="${col}" stroke-width="2"/>`;
-    s += `<text x="${tb.x}" y="${tb.y - 1}" text-anchor="middle" font-family="Figtree" font-size="13" font-weight="700" fill="#132A30">${tb.id}</text>
-      <text x="${tb.x}" y="${tb.y + 13}" text-anchor="middle" font-family="Figtree" font-size="10.5" fill="${col}" font-weight="600">${esc(tableSub(tb))}</text></g>`;
-  }
-  s += `</svg>`;
-  patch($("#floor"), s);
+function matchParty(){ return UI.match ? S.waitlist.find(p => p.id === UI.match) : null; }
+
+function renderHost(){
+  const pl = plan();
   const c = { free: 0, occ: 0, res: 0, clean: 0 };
   S.tables.forEach(x => c[x.state]++);
-  patch($("#legend"), Object.keys(ST).map(k => `<span class="pill st-${k}">${ST[k][0]} ${c[k]}</span>`).join(""));
+  const soon = S.tables.filter(x => x.state !== "free").map(availAt).sort((a, b) => a - b)[0];
+  patch($("#hostbar"), `<div class="now">${hhmm(S.t)}</div>
+    <div class="chips">${Object.keys(ST).map(k => `<span class="pill dot st-${k}">${c[k]} ${ST[k][0].toLowerCase()}</span>`).join("")}</div>
+    <div class="next">${c.free ? "Tables free now" : "Next table free"}<b>${c.free ? plural(c.free, "table", "tables") : soon ? "~" + hhmm(soon) : "–"}</b></div>`);
+
+  const mp = matchParty();
+  if (UI.match && !mp) UI.match = null;
+  const best = mp ? bestFreeTable(mp.size, true) : null;
+  patch($("#banner"), mp ? `<div class="banner"><div>Choose a table for ${esc(mp.name)}, ${mp.size} <span>${best ? "· best fit " + best.id : "· no table fits right now, " + (pl[mp.id] ? "next likely " + pl[mp.id].tb.id + " at " + hhmm(pl[mp.id].at) : "combine tables")}</span></div><button class="btn" data-act="unmatch" data-k="unmatch">Cancel</button></div>` : "");
+
+  let s = `<svg viewBox="0 0 1000 620" role="group" aria-label="Floor plan of The Verandah">
+  <defs><pattern id="sea" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M0 8 Q3.5 5 7 8 T14 8" fill="none" stroke="#BFD6DC" stroke-width="1.3"/></pattern></defs>
+  <rect x="10" y="10" width="980" height="600" rx="18" fill="#FBFCFB"/>
+  <rect x="10" y="10" width="760" height="40" rx="18" fill="url(#sea)"/>
+  <text x="30" y="36" font-size="14" fill="#4E7A86" font-family="Figtree" font-weight="600">Sea-facing windows</text>
+  <rect x="772" y="60" width="208" height="540" rx="14" fill="#F2F7F0" stroke="#C3D6BC" stroke-dasharray="6 5"/>
+  <text x="790" y="88" font-size="14" fill="#5C7A55" font-family="Figtree" font-weight="600">Terrace</text>
+  <rect x="30" y="448" width="252" height="150" rx="12" fill="none" stroke="#C9D3CF" stroke-dasharray="4 5"/>
+  <text x="44" y="472" font-size="14" fill="#7F9093" font-family="Figtree" font-weight="600">Private alcove</text>
+  <rect x="330" y="522" width="330" height="46" rx="10" fill="#EEF1EE"/>
+  <text x="495" y="550" font-size="14" text-anchor="middle" fill="#566A6E" font-family="Figtree">Buffet and live counters</text>
+  <rect x="690" y="556" width="66" height="34" rx="8" fill="#11262C"/><text x="723" y="578" font-size="12.5" text-anchor="middle" fill="#fff" font-family="Figtree" font-weight="600">Host</text>`;
+  for (const tb of S.tables) {
+    const [label, col, bg] = ST[tb.state];
+    const d = dims(tb.cap), sel = UI.sel === tb.id;
+    const ringR = d.r ? d.r + 10 : Math.hypot(d.w, d.h) / 2 + 6;
+    const ok = mp && tb.state === "free" && fits(tb, mp.size);
+    const dim = mp && !ok;
+    s += `<g class="tb ${dim ? "dim" : ""}" data-act="table" data-id="${tb.id}" data-k="tb-${tb.id}" tabindex="0" role="button" aria-label="Table ${tb.id}, ${tb.cap} seats, ${label}${tb.state === "occ" ? ", predicted free at " + hhmm(predicted(tb)) : ""}${ok ? ", fits the selected party" : ""}">`;
+    if (tb.state === "occ") {
+      const frac = clamp((S.t - tb.seatedAt) / Math.max(1, predicted(tb) - tb.seatedAt), 0, 1), C = 2 * Math.PI * ringR;
+      s += `<circle cx="${tb.x}" cy="${tb.y}" r="${ringR}" fill="none" stroke="#E2E9E7" stroke-width="5"/><circle cx="${tb.x}" cy="${tb.y}" r="${ringR}" fill="none" stroke="${frac >= 1 ? "var(--late)" : col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${tb.x} ${tb.y})"/>`;
+    }
+    for (const [cx, cy] of chairs(tb)) s += `<circle cx="${cx}" cy="${cy}" r="6.5" fill="${tb.state === "occ" ? col : "#D5DDDA"}" opacity="${tb.state === "occ" ? .5 : 1}"/>`;
+    if (ok) s += `<circle cx="${tb.x}" cy="${tb.y}" r="${ringR + 8}" fill="none" stroke="var(--free)" stroke-width="${best && best.id === tb.id ? 4 : 2}"/>`;
+    if (sel) s += `<circle cx="${tb.x}" cy="${tb.y}" r="${ringR + 9}" fill="none" stroke="#11262C" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+    s += d.r ? `<circle class="shape" cx="${tb.x}" cy="${tb.y}" r="${d.r}" fill="${bg}" stroke="${col}" stroke-width="2"/>` : `<rect class="shape" x="${tb.x - d.w / 2}" y="${tb.y - d.h / 2}" width="${d.w}" height="${d.h}" rx="9" fill="${bg}" stroke="${col}" stroke-width="2"/>`;
+    s += `<text x="${tb.x}" y="${tb.y}" text-anchor="middle" font-family="Figtree" font-size="15" font-weight="700" fill="#11262C">${tb.id}</text><text x="${tb.x}" y="${tb.y + 14}" text-anchor="middle" font-family="Figtree" font-size="12" fill="${col}" font-weight="700">${esc(tableSub(tb))}</text>`;
+    if (ok && best && best.id === tb.id) s += `<text x="${tb.x}" y="${tb.y - ringR - 14}" text-anchor="middle" font-family="Figtree" font-size="13" font-weight="700" fill="var(--free)">Best fit</text>`;
+    s += `</g>`;
+  }
+  patch($("#floor"), s + `</svg>`);
+  renderSheet();
+  renderQueue(pl);
 }
 
-function renderDetail(pl){
-  const el = $("#detail");
-  const tb = S.tables.find(x => x.id === S.sel);
-  if (!tb) {
-    const m = metrics();
-    patch(el, `<h2>Right now</h2><dl class="kv"><dt>Tables occupied</dt><dd>${m.occTables} of ${S.tables.length}</dd><dt>Guests seated</dt><dd>${m.seatsUsed} of ${SEATS} seats</dd><dt>Average wait, last hour</dt><dd>${Math.round(m.avgWait)} min</dd><dt>Next table expected free</dt><dd>${nextFree()}</dd></dl><p class="small muted">Select a table on the floor plan to see its forecast and actions.</p>`);
-    return;
-  }
+function renderSheet(){
+  const tb = S.tables.find(x => x.id === UI.sel);
+  if (!tb || UI.match) { patch($("#sheet"), ""); return; }
   const [label] = ST[tb.state];
-  let body = "";
+  let facts = "", acts = "", extra = "";
   if (tb.state === "occ") {
-    const p = predicted(tb), b = band(tb);
-    const lo = tb.seatedAt, hi = Math.max(p + b, S.t) + 5, span = hi - lo;
-    body = `<dl class="kv"><dt>Party</dt><dd>${esc(tb.party.name)}, ${tb.party.size} ${tb.party.size > 1 ? "guests" : "guest"}${tb.party.room ? " · Room " + tb.party.room : ""}</dd>
-      <dt>Seated</dt><dd>${hhmm(tb.seatedAt)} (${Math.round(S.t - tb.seatedAt)} min ago)</dd>
-      <dt>Service stage</dt><dd>${stage(tb)}</dd>
-      <dt>Predicted free</dt><dd>${hhmm(p)} <span class="muted">± ${Math.round(b)} min</span></dd></dl>
-      <div class="forecast-bar" aria-hidden="true"><b style="left:${((p - b - lo) / span * 100).toFixed(1)}%;width:${(2 * b / span * 100).toFixed(1)}%"></b><i style="left:${((S.t - lo) / span * 100).toFixed(1)}%"></i></div>
-      <p class="small muted" style="margin-bottom:12px">The shaded range narrows as orders, bill and payment are recorded.</p>
-      <div class="actions"><button class="btn" data-act="leave" data-id="${tb.id}" data-k="leave">Guests have left</button></div>`;
+    const p = predicted(tb), b = band(tb), lo = tb.seatedAt, hi = Math.max(p + b, S.t) + 5, sp = hi - lo;
+    facts = `<span><b>${esc(tb.party.name)}, ${tb.party.size}</b>${tb.party.room ? " · room " + tb.party.room : ""}</span><span>Seated <b>${hhmm(tb.seatedAt)}</b></span><span>${stage(tb)}</span><span>Free about <b>${hhmm(p)}</b> ± ${Math.round(b)} min</span>`;
+    extra = `<div class="fbar" aria-hidden="true"><b style="left:${((p - b - lo) / sp * 100).toFixed(1)}%;width:${(2 * b / sp * 100).toFixed(1)}%"></b><i style="left:${((S.t - lo) / sp * 100).toFixed(1)}%"></i></div>`;
+    acts = `<button class="btn primary lg" data-act="leave" data-id="${tb.id}" data-k="s-leave">Guests have left</button>`;
   } else if (tb.state === "free") {
     const cand = S.waitlist.find(p => fits(tb, p.size));
-    body = `<dl class="kv"><dt>Seats</dt><dd>${tb.cap}</dd><dt>Area</dt><dd>${tb.zone}</dd></dl>
-      <div class="actions">${cand ? `<button class="btn primary" data-act="seat" data-pid="${cand.id}" data-id="${tb.id}" data-k="seatnext">Seat ${esc(cand.name)}, ${cand.size}</button>` : `<span class="small muted">Nobody on the waitlist fits this table.</span>`}
-      <button class="btn" data-act="walkin" data-id="${tb.id}" data-k="walkin">Seat a walk-in</button></div>`;
+    facts = `<span><b>${tb.cap} seats</b>, ${tb.zone}</span>${cand ? `<span>First in queue who fits: <b>${esc(cand.name)}, ${cand.size}</b></span>` : `<span>Nobody in the queue fits this table.</span>`}`;
+    if (UI.walkin) extra = `<div style="grid-column:1;margin-top:8px"><p class="small muted" style="margin-bottom:6px">Walk-in party size</p><div class="sizes">${Array.from({ length: tb.cap }, (_, i) => `<button data-act="walkinSize" data-n="${i + 1}" data-id="${tb.id}" data-k="wi-${i + 1}">${i + 1}</button>`).join("")}</div></div>`;
+    acts = (cand ? `<button class="btn primary lg" data-act="seat" data-pid="${cand.id}" data-id="${tb.id}" data-k="s-seat">${cand.remote ? "Call" : "Seat"} ${esc(cand.name)}</button>` : "") + `<button class="btn lg" data-act="walkin" data-k="s-walk">${UI.walkin ? "Cancel walk-in" : "Seat a walk-in"}</button>`;
   } else if (tb.state === "clean") {
-    body = `<dl class="kv"><dt>Reset started</dt><dd>${hhmm(tb.cleanStart)}</dd><dt>Expected ready</dt><dd>${hhmm(tb.resetEnd)}</dd></dl>
-      <div class="actions"><button class="btn primary" data-act="ready" data-id="${tb.id}" data-k="ready">Mark table ready</button></div>`;
-  } else if (tb.state === "res") {
+    facts = `<span>Reset started <b>${hhmm(tb.cleanStart)}</b></span><span>Ready about <b>${hhmm(tb.resetEnd)}</b></span>`;
+    acts = `<button class="btn primary lg" data-act="ready" data-id="${tb.id}" data-k="s-ready">Table is ready</button>`;
+  } else {
     const h = tb.hold;
-    body = `<dl class="kv"><dt>Held for</dt><dd>${esc(h.party.name)}, ${h.party.size}${h.party.room ? " · Room " + h.party.room : ""}</dd>
-      <dt>${h.kind === "remote" ? "Called from room" : "Reservation"}</dt><dd>${h.kind === "remote" ? "arriving by " + hhmm(h.until) : hhmm(h.until)}</dd></dl>
-      <div class="actions"><button class="btn primary" data-act="arrived" data-id="${tb.id}" data-k="arrived">Guests have arrived</button></div>`;
+    facts = `<span><b>${esc(h.party.name)}, ${h.party.size}</b>${h.party.room ? " · room " + h.party.room : ""}</span><span>${h.kind === "remote" ? "Called from room, due by" : "Reservation at"} <b>${hhmm(h.until)}</b></span>`;
+    acts = `<button class="btn primary lg" data-act="arrived" data-id="${tb.id}" data-k="s-arr">Guests have arrived</button><button class="btn danger" data-act="release" data-id="${tb.id}" data-k="s-rel">No-show, release table</button>`;
   }
-  patch(el, `<header><h2>Table ${tb.id} <span class="pill st-${tb.state}">${label}</span></h2><button class="btn ghost" data-act="sel" data-id="" data-k="close" aria-label="Close table details">Close</button></header>${body}`);
-}
-function nextFree(){
-  const occ = S.tables.filter(x => x.state === "occ" || x.state === "clean");
-  if (S.tables.some(x => x.state === "free")) return "free now";
-  if (!occ.length) return "–";
-  const m = Math.min(...occ.map(availAt));
-  return hhmm(m);
+  patch($("#sheet"), `<div class="sheet" role="dialog" aria-label="Table ${tb.id}"><div class="t"><h2>${tb.id}</h2><span class="pill dot st-${tb.state}">${label}</span><button class="btn quiet" data-act="close" data-k="s-close" style="margin-left:auto">Close</button></div><div class="facts">${facts}</div>${extra}<div class="acts">${acts}</div></div>`);
 }
 
-function renderWaitlist(pl){
-  const wl = S.waitlist;
-  $("#wlTitle").textContent = `Waitlist (${wl.length})`;
-  const g = wl.reduce((a, p) => a + p.size, 0);
-  $("#wlSub").textContent = wl.length ? `${g} ${g === 1 ? "guest" : "guests"}` : "";
-  if (!wl.length) { patch($("#waitlist"), `<li class="empty">No one is waiting. New arrivals appear here.</li>`); return; }
-  patch($("#waitlist"), wl.map(p => {
-    const e = pl[p.id];
-    const waited = Math.round(S.t - p.joinedAt);
-    let go = "";
-    if (e && e.now) go = `<span>${e.tb.id} fits now (${e.tb.cap} seats)</span><button class="btn primary" data-act="seat" data-pid="${p.id}" data-id="${e.tb.id}" data-k="seat-${p.id}">${p.remote ? "Call to " : "Seat at "}${e.tb.id}</button>`;
-    else if (e) go = `<span class="muted">Likely ${e.tb.id} at about ${hhmm(e.at)}</span>`;
-    else go = `<span class="muted">No table seats ${p.size}. Combine tables.</span>`;
-    return `<li><div class="who">${esc(p.name)}, ${p.size}${p.remote ? ` <span class="tag tv">Room TV</span>` : ""}${p.mine ? ` <span class="tag">you</span>` : ""}</div>
-      <div class="eta">${e ? (e.now ? "now" : "~" + mins(e.wait)) : "–"}<small>estimated</small></div>
-      <div class="meta">${p.room ? "Room " + p.room : "Non-resident"} · waiting ${waited} min</div>
-      <div class="go">${go}</div></li>`;
-  }).join(""));
-}
-function renderRes(){
-  const list = S.reservations.filter(r => (r.status === "requested" || r.status === "confirmed" || r.status === "held") && r.time - S.t <= 120).sort((a, b) => a.time - b.time);
-  if (!list.length) { patch($("#resList"), `<li class="empty">No reservations in the next two hours.</li>`); return; }
-  patch($("#resList"), list.map(r => `<li><div class="who">${esc(r.name)}, ${r.size} ${r.source === "Room TV" ? `<span class="tag tv">Room TV</span>` : `<span class="tag">${esc(r.source)}</span>`}</div>
-    <div class="eta">${hhmm(r.time)}</div>
-    <div class="meta">${r.status === "held" ? "Table " + r.table + " held" : r.status === "requested" ? "Requested from room " + r.room : "Confirmed"}</div>
-    ${r.status === "requested" ? `<div class="go"><span>Confirm the time with the guest's TV</span><span class="actions"><button class="btn primary" data-act="confirm" data-rid="${r.id}" data-k="cf-${r.id}">Confirm</button><button class="btn" data-act="decline" data-rid="${r.id}" data-k="dc-${r.id}">Decline</button></span></div>` : ""}</li>`).join(""));
+function renderQueue(pl){
+  const req = S.reservations.filter(r => r.status === "requested");
+  const called = S.tables.filter(tb => tb.state === "res" && tb.hold.kind === "remote");
+  const upcoming = S.reservations.filter(r => (r.status === "confirmed" || r.status === "held") && r.time - S.t <= 60);
+  const arrivingN = req.length + called.length + upcoming.length;
+  patch($("#qtabs"), `<button role="tab" aria-selected="${UI.tab === "waiting"}" data-act="tab" data-tab="waiting" data-k="tab-w">Waiting <span class="n">${S.waitlist.length}</span></button>
+    <button role="tab" aria-selected="${UI.tab === "arriving"}" data-act="tab" data-tab="arriving" data-k="tab-a">Arriving <span class="n ${req.length ? "alert" : ""}">${arrivingN}</span></button>`);
+  let html = "";
+  if (UI.tab === "waiting") {
+    if (!S.waitlist.length) html = `<li class="empty"><b>Nobody waiting</b>New arrivals and room TV requests appear here.</li>`;
+    else html = S.waitlist.map(p => {
+      const e = pl[p.id], waited = Math.round(S.t - p.joinedAt);
+      const eta = e ? (e.now ? "Now" : "~" + Math.max(1, Math.round(e.wait)) + " min") : "–";
+      let act;
+      if (e && e.now) act = `<span>${e.tb.id} · ${e.tb.cap} seats, free</span><button class="btn primary" data-act="seat" data-pid="${p.id}" data-id="${e.tb.id}" data-k="q-${p.id}">${p.remote ? "Call to" : "Seat at"} ${e.tb.id}</button>`;
+      else if (e) act = `<span>Likely ${e.tb.id} at ${hhmm(e.at)}</span>`;
+      else act = `<span>No single table seats ${p.size}</span>`;
+      return `<li class="qcard ${UI.match === p.id ? "on" : ""}"><button class="qmain" data-act="match" data-pid="${p.id}" data-k="qm-${p.id}" aria-pressed="${UI.match === p.id}" aria-label="${esc(p.name)}, party of ${p.size}. Show tables that fit.">
+        <span class="size">${p.size}</span><span class="nm">${esc(p.name)}${p.remote ? `<span class="tag tv">Room TV</span>` : ""}${p.mine ? `<span class="tag you">demo guest</span>` : ""}</span>
+        <span class="eta">${eta}<small>est. wait</small></span>
+        <span class="mt">${p.room ? "Room " + p.room : "Non-resident"} · <span class="${waited > 15 ? "long" : ""}">waiting ${waited} min</span></span></button>
+        <div class="qact">${act}</div></li>`;
+    }).join("");
+  } else {
+    const items = [];
+    req.forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag tv">Room TV</span></span><span class="eta">${hhmm(r.time)}<small>requested</small></span><span class="mt">Room ${r.room} asks for a table</span></div>
+      <div class="qact"><span>Reply goes to their TV</span><span style="display:flex;gap:6px"><button class="btn" data-act="decline" data-rid="${r.id}" data-k="dc-${r.id}">Decline</button><button class="btn primary" data-act="confirm" data-rid="${r.id}" data-k="cf-${r.id}">Confirm</button></span></div></li>`));
+    called.forEach(tb => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${tb.hold.party.size}</span><span class="nm">${esc(tb.hold.party.name)} <span class="tag tv">Room TV</span></span><span class="eta">${tb.id}<small>by ${hhmm(tb.hold.until)}</small></span><span class="mt">Called from room ${tb.hold.party.room || ""}</span></div>
+      <div class="qact"><button class="btn quiet" data-act="release" data-id="${tb.id}" data-k="rl-${tb.id}">No-show</button><button class="btn primary" data-act="arrived" data-id="${tb.id}" data-k="ar-${tb.id}">Arrived</button></div></li>`));
+    upcoming.sort((a, b) => a.time - b.time).forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag ${r.source === "Room TV" ? "tv" : ""}">${esc(r.source)}</span></span><span class="eta">${hhmm(r.time)}<small>reserved</small></span><span class="mt">${r.status === "held" ? "Table " + r.table + " held" : "Table assigned 15 min before"}</span></div>
+      ${r.status === "held" ? `<div class="qact"><span></span><button class="btn primary" data-act="arrived" data-id="${r.table}" data-k="ra-${r.id}">Arrived</button></div>` : ""}</li>`));
+    html = items.join("") || `<li class="empty"><b>Nobody expected</b>Reservations in the next hour and guests called from their room show here.</li>`;
+  }
+  patch($("#qlist"), html);
 }
 
-/* ============ rendering: manager ============ */
-function renderManager(){
-  const m = metrics(), role = S.role, money = role !== "chef";
-  patch($("#manLock"), role === "chef" ? `<div class="lockline"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Billing and revenue are hidden for the chef role.</div>` : "");
-  const k = [
-    ["Table occupancy", Math.round(m.occPct * 100) + "%", `${m.occTables} occupied, ${S.tables.filter(x => x.state === "res").length} held`],
-    ["Average guest wait", Math.round(m.avgWait) + " min", `${m.recentN} parties seated in the last hour`],
-    ["Forecast within ±5 min", Math.round(m.within * 100) + "%", `average miss ${m.mae.toFixed(1)} min, ${S.done.length} departures`],
-    ["Table reset time", m.reset.toFixed(1) + " min", "from guests leaving to table ready"],
-    ["Seat utilisation", Math.round(m.seatUtil * 100) + "%", `${m.seatsUsed} guests in ${SEATS} seats`],
-    ["Covers served", S.covers, `${S.walkaways} ${S.walkaways === 1 ? "party" : "parties"} left before seating`],
-    ["Revenue so far", money ? inr(S.revenue) : null, money ? `plus ${inr(m.openBills)} on open bills` : ""],
-    ["Revenue per table-hour", money ? inr(m.revph) : null, "occupied tables only"]
+/* ================= operations ================= */
+function alerts(){
+  const t = S.t, a = [];
+  const long = S.waitlist.filter(p => t - p.joinedAt > 15).sort((x, y) => x.joinedAt - y.joinedAt);
+  if (long.length) a.push(["high", `${plural(long.length, "party", "parties")} waiting over 15 minutes`, `Longest: ${long[0].name}, ${long[0].size}, ${Math.round(t - long[0].joinedAt)} min. Offer coffee in the lounge or seats on the Garden Terrace.`, "host", "Open host stand"]);
+  const late = S.tickets.filter(k => !k.servedAt && t - k.placedAt > 15).sort((x, y) => x.placedAt - y.placedAt);
+  if (late.length) a.push(["high", `${plural(late.length, "kitchen ticket", "kitchen tickets")} over 15 minutes`, `Oldest: ${late[0].table}, ${Math.round(t - late[0].placedAt)} min.`, "kitchen", "Open kitchen"]);
+  const req = S.reservations.filter(r => r.status === "requested");
+  if (req.length) a.push(["med", `${plural(req.length, "room request", "room requests")} waiting for an answer`, "Guests are watching their TV for a reply.", "host", "Answer requests"]);
+  const over = S.tables.filter(x => x.state === "occ" && t - predicted(x) > 8);
+  if (over.length) a.push(["med", `${plural(over.length, "table", "tables")} staying well past the forecast`, `${over.map(x => x.id).join(", ")}. Check whether the bill has been offered.`, "host", "Open host stand"]);
+  const slow = S.tables.filter(x => x.state === "clean" && t - x.cleanStart > 9);
+  if (slow.length) a.push(["med", `${plural(slow.length, "table", "tables")} in reset for over 9 minutes`, `${slow.map(x => x.id).join(", ")}. Send a runner.`, "host", "Open host stand"]);
+  const m = metrics();
+  if (m.occPct >= 0.92 && S.waitlist.length >= 4) {
+    let until = t; while (until < CLOSE && forecastOcc(until) > 0.85) until += 5;
+    a.push(["info", "Full, with a queue", `The forecast keeps the room above 85% until about ${hhmm(until)}. Consider opening terrace overflow.`, null, null]);
+  }
+  return a;
+}
+function renderOps(){
+  const m = metrics(), money = UI.role === "fb";
+  const al = alerts();
+  patch($("#alerts"), al.length ? `<div class="alerts">${al.map(([sev, title, body, go, label]) => `<div class="alert ${sev}"><b>${esc(title)}</b><p>${esc(body)}</p>${go ? `<button class="btn" data-goto="${go}" ${go === "host" && label === "Answer requests" ? 'data-tab="arriving"' : ""}>${label}</button>` : ""}</div>`).join("")}</div>` : `<div class="allclear">Nothing needs you right now.</div>`);
+  patch($("#lock"), money ? "" : `<div class="lockline"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Billing and revenue are not shown to the executive chef role.</div>`);
+  const status = (ok, warn) => ok ? `<span class="pill st-ok">On target</span>` : warn ? `<span class="pill st-clean">Watch</span>` : `<span class="pill st-late">Off target</span>`;
+  const meas = [
+    `<div class="card m"><div class="l">Average wait ${status(m.avgWait <= 10, m.avgWait <= 15)}</div><div class="v">${Math.round(m.avgWait)} min</div><div class="h">Target 10 min or less · ${plural(m.recentN, "party", "parties")} seated in the last hour</div></div>`,
+    `<div class="card m"><div class="l">Forecast accuracy ${status(m.within15 >= 0.7, m.within15 >= 0.55)}</div><div class="v">${Math.round(m.within15 * 100)}%</div><div class="h">Departures within ±5 min, forecast 15 min ahead · target 70%</div></div>`,
+    `<div class="card m"><div class="l">Table reset ${status(m.reset <= 6, m.reset <= 8)}</div><div class="v">${m.reset.toFixed(1)} min</div><div class="h">Guests leaving to table ready · target 6 min</div></div>`,
+    `<div class="card m"><div class="l">Occupancy</div><div class="v">${Math.round(m.occPct * 100)}%</div><div class="h">${m.occTables} seated, ${m.held} held · ${S.covers} covers served · ${plural(S.walkaways, "party", "parties")} left before seating</div></div>`
   ];
-  patch($("#kpis"), k.map(([l, v, h]) => v === null ? `<div class="kpi locked"><div class="l">${l}</div><div class="v">Restricted</div><div class="h">Not available for this role</div></div>` : `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join(""));
-  renderOccChart();
-  const last = S.done.slice(-7).reverse();
-  patch($("#predLog"), last.length ? `<table class="data"><thead><tr><th>Table</th><th>Forecast</th><th>Left</th><th class="r">Miss</th></tr></thead><tbody>${last.map(d => `<tr><td>${d.id}, ${d.size}</td><td>${hhmm(d.firstPred)}</td><td>${hhmm(d.end)}</td><td class="r"><span class="pill ${Math.abs(d.err) <= 5 ? "st-free" : "st-late"}">${d.err >= 0 ? "+" : "−"}${Math.abs(Math.round(d.err))} min</span></td></tr>`).join("")}</tbody></table><p class="small muted" style="margin-top:10px">Forecast is the one made at seating, before any order data. A positive miss means the guests stayed longer.</p>` : `<p class="empty">No departures yet.</p>`);
+  if (money) meas.push(`<div class="card m"><div class="l">Revenue so far</div><div class="v">${inr(S.revenue)}</div><div class="h">plus ${inr(m.openBills)} on open bills</div></div>`, `<div class="card m"><div class="l">Revenue per table-hour</div><div class="v">${inr(m.revph)}</div><div class="h">occupied tables only</div></div>`);
+  patch($("#measures"), meas.join(""));
+  renderChart();
+  const last = S.done.slice(-8).reverse();
+  patch($("#predLog"), last.length ? `<table class="data"><thead><tr><th>Table</th><th>Forecast</th><th>Left</th><th class="r">Miss</th></tr></thead><tbody>${last.map(d => `<tr><td>${d.id}, ${d.size}</td><td>${hhmm(d.end - d.err15)}</td><td>${hhmm(d.end)}</td><td class="r"><span class="pill ${Math.abs(d.err15) <= 5 ? "st-ok" : "st-late"}">${d.err15 >= 0 ? "+" : "−"}${Math.abs(Math.round(d.err15))} min</span></td></tr>`).join("")}</tbody></table>
+    <p class="small muted" style="margin-top:10px">Forecast as it stood 15 minutes before guests left. At seating, with no order data yet, ${Math.round(m.within0 * 100)}% land within ±5 min.</p>` : `<p class="empty">No departures yet.</p>`);
   const occ = S.tables.filter(x => x.state === "occ").sort((a, b) => predicted(a) - predicted(b));
-  $("#liveSub").textContent = `${occ.length} tables, sorted by predicted departure`;
-  patch($("#liveTables"), occ.length ? `<table class="data"><thead><tr><th>Table</th><th>Party</th><th>Seated</th><th>Status</th><th>Kitchen</th>${money ? `<th class="r">Est. bill</th>` : ""}<th class="r">Predicted free</th></tr></thead><tbody>${occ.map(tb => {
-    const st = stage(tb), open = S.tickets.filter(k => k.table === tb.id && !k.servedAt);
-    const late = open.some(k => S.t - k.placedAt > 15);
-    return `<tr><td><b>${tb.id}</b></td><td>${tb.party.size} · ${esc(tb.party.name)}</td><td>${hhmm(tb.seatedAt)}</td>
-      <td><span class="pill ${st.startsWith("Bill") ? "st-clean" : "st-occ"}">${st}</span></td>
-      <td>${open.length ? `<span class="pill ${late ? "st-late" : "st-occ"}">${open.length} open${late ? ", late" : ""}</span>` : `<span class="muted">served</span>`}</td>
-      ${money ? `<td class="r">${inr(tb.bill)}</td>` : ""}<td class="r">${hhmm(predicted(tb))}</td></tr>`;
+  $("#liveSub").textContent = `${occ.length} tables, next to leave first`;
+  patch($("#liveTables"), occ.length ? `<table class="data"><thead><tr><th>Table</th><th>Party</th><th>Seated</th><th>Stage</th><th>Kitchen</th>${money ? `<th class="r">Bill</th>` : ""}<th class="r">Free about</th></tr></thead><tbody>${occ.map(tb => {
+    const st = stage(tb), open = S.tickets.filter(k => k.table === tb.id && !k.servedAt), late = open.some(k => S.t - k.placedAt > 15);
+    return `<tr><td><b>${tb.id}</b></td><td>${tb.party.size} · ${esc(tb.party.name)}</td><td>${hhmm(tb.seatedAt)}</td><td><span class="pill ${st === "Bill requested" || st === "Paid" ? "st-clean" : "st-occ"}">${st}</span></td>
+      <td>${open.length ? `<span class="pill ${late ? "st-late" : "st-info"}">${open.length} open${late ? ", late" : ""}</span>` : `<span class="muted">all served</span>`}</td>${money ? `<td class="r">${inr(tb.bill)}</td>` : ""}<td class="r">${hhmm(predicted(tb))}</td></tr>`;
   }).join("")}</tbody></table>` : `<p class="empty">No tables in service.</p>`);
 }
-function renderOccChart(){
-  const W = 640, H = 230, L = 36, Rr = 10, T = 12, B = 26, t0 = 420, t1 = 660;
+function renderChart(){
+  const W = 640, H = 230, L = 38, Rr = 10, T = 12, B = 26, t0 = 420, t1 = 660;
   const x = t => L + (t - t0) / (t1 - t0) * (W - L - Rr), y = v => T + (1 - v) * (H - T - B);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Table occupancy, actual against forecast, from 07:00 to 11:00">`;
-  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#E4EAE8"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7F9093">${v * 100}%</text>`;
-  for (let t = t0; t <= t1; t += 30) s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#7F9093">${hhmm(t)}</text>`;
-  const maxW = Math.max(8, ...S.history.map(h => h.wait));
-  const hist = S.history.filter(h => h.t >= t0);
-  const bw = (W - L - Rr) / ((t1 - t0) / 5) - 1;
-  for (const h of hist) if (h.wait) s += `<rect x="${x(h.t) - bw / 2}" y="${y(h.wait / maxW * 0.45)}" width="${bw}" height="${y(0) - y(h.wait / maxW * 0.45)}" fill="var(--res)" opacity=".22"/>`;
-  let f = "";
-  for (let t = t0; t <= t1; t += 5) f += (f ? "L" : "M") + x(t).toFixed(1) + " " + y(forecastOcc(t)).toFixed(1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Occupancy, actual against forecast, 07:00 to 11:00">`;
+  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#E6ECE9"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#8C9B9D">${v * 100}%</text>`;
+  for (let t = t0; t <= t1; t += 30) s += `<text x="${x(t)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#8C9B9D">${hhmm(t)}</text>`;
+  const hist = S.history.filter(h => h.t >= t0), maxW = Math.max(8, ...hist.map(h => h.wait)), bw = (W - L - Rr) / ((t1 - t0) / 5) - 1.5;
+  for (const h of hist) if (h.wait) s += `<rect x="${x(h.t) - bw / 2}" y="${y(h.wait / maxW * 0.45)}" width="${bw}" height="${y(0) - y(h.wait / maxW * 0.45)}" rx="2" fill="var(--res)" opacity=".25"/>`;
+  let f = ""; for (let t = t0; t <= t1; t += 5) f += (f ? "L" : "M") + x(t).toFixed(1) + " " + y(forecastOcc(t)).toFixed(1);
   s += `<path d="${f}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>`;
   if (hist.length) s += `<path d="${hist.map((h, i) => (i ? "L" : "M") + x(h.t).toFixed(1) + " " + y(h.occ).toFixed(1)).join("")}" fill="none" stroke="var(--occ)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  if (S.t <= t1) s += `<line x1="${x(S.t)}" x2="${x(S.t)}" y1="${T}" y2="${y(0)}" stroke="#132A30" stroke-width="1"/><text x="${x(S.t) + 4}" y="${T + 10}" font-size="11" fill="#132A30">now</text>`;
-  s += `</svg>`;
-  patch($("#occChart"), s);
+  if (S.t <= t1) s += `<line x1="${x(S.t)}" x2="${x(S.t)}" y1="${T}" y2="${y(0)}" stroke="#11262C"/><text x="${x(S.t) + 4}" y="${T + 10}" font-size="11" fill="#11262C" font-weight="600">${hhmm(S.t)}</text>`;
+  patch($("#occChart"), s + `</svg>`);
 }
 
-/* ============ rendering: kitchen ============ */
+/* ================= kitchen ================= */
 function renderKitchen(){
   const t = S.t, open = S.tickets.filter(k => !k.servedAt).sort((a, b) => a.placedAt - b.placedAt);
-  const cook = open.filter(k => t < k.readyAt), ready = open.filter(k => t >= k.readyAt);
-  const m = metrics();
-  patch($("#kstats"), `<div><b>${open.length}</b><span>open tickets</span></div><div><b>${m.kLate}</b><span>over 15 minutes</span></div><div><b>${m.kAvg.toFixed(1)} min</b><span>average order to table, last 40</span></div><div><b>${S.tables.filter(x => x.state === "occ" && stage(x) === "Ordering").length}</b><span>tables still ordering</span></div>`);
+  const cook = open.filter(k => t < k.readyAt), ready = open.filter(k => t >= k.readyAt), m = metrics();
+  patch($("#kbar"), `<div><b>${hhmm(t)}</b><span>now</span></div><div><b>${open.length}</b><span>open tickets</span></div><div class="${m.kLate ? "bad" : ""}"><b>${m.kLate}</b><span>over 15 min</span></div><div><b>${m.kAvg.toFixed(1)}</b><span>avg minutes to table</span></div>`);
   const card = (k, isReady) => {
-    const el = t - k.placedAt, late = el > 15;
-    return `<article class="ticket ${late ? "late" : isReady ? "ready" : ""}"><header><b>${k.table}</b><span class="timer ${late ? "late" : ""}">${Math.floor(el)}:${String(Math.floor((el % 1) * 60)).padStart(2, "0")}</span></header>
-      <div class="small muted">${k.covers} covers · placed ${hhmm(k.placedAt)}</div>
-      <ul>${k.items.map(([n, q]) => `<li>${q > 1 ? q + " × " : ""}${esc(n)}</li>`).join("")}</ul>
-      ${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}
-      <div class="bar"><b style="width:${clamp(el / 15 * 100, 4, 100).toFixed(0)}%"></b></div>
-      <button class="btn ${isReady ? "primary" : ""}" data-act="${isReady ? "served" : "kready"}" data-kid="${k.id}" data-k="k-${k.id}">${isReady ? "Mark served" : "Mark ready"}</button></article>`;
+    const el = t - k.placedAt, cls = el > 15 ? "late" : el > 8 ? "warm" : "fresh";
+    return `<button class="ticket ${cls}" data-act="bump" data-kid="${k.id}" data-k="k-${k.id}" aria-label="Table ${k.table}, ${Math.floor(el)} minutes. ${isReady ? "Mark as served" : "Mark as ready"}"><span class="age"></span>
+      <header><b>${k.table}</b><span class="tm">${Math.floor(el)}:${String(Math.floor((el % 1) * 60)).padStart(2, "0")}</span></header>
+      <span class="meta">${k.covers} covers · in at ${hhmm(k.placedAt)}</span>
+      <ul>${k.items.map(([n, q]) => `<li><span class="q">${q}×</span> ${esc(n)}</li>`).join("")}</ul>
+      ${k.note ? `<span class="note">${esc(k.note)}</span>` : ""}
+      <span class="hint"><span>${isReady ? "Waiting for a runner" : "Cooking"}</span><b>Tap: ${isReady ? "served" : "ready"}</b></span></button>`;
   };
   $("#nCook").textContent = cook.length; $("#nReady").textContent = ready.length;
-  patch($("#tCook"), cook.length ? cook.map(k => card(k, false)).join("") : `<p class="empty">Nothing cooking.</p>`);
-  patch($("#tReady"), ready.length ? ready.map(k => card(k, true)).join("") : `<p class="empty">Nothing waiting at the pass.</p>`);
+  patch($("#tCook"), cook.length ? cook.map(k => card(k, false)).join("") : `<p class="kempty">Nothing cooking.</p>`);
+  patch($("#tReady"), ready.length ? ready.map(k => card(k, true)).join("") : `<p class="kempty">Nothing waiting at the pass.</p>`);
+  const agg = {};
+  cook.forEach(k => k.items.forEach(([n, q]) => agg[n] = (agg[n] || 0) + q));
+  const list = Object.entries(agg).sort((a, b) => b[1] - a[1]);
+  patch($("#allday"), list.length ? list.map(([n, q]) => `<li><span>${esc(n)}</span><b>${q}</b></li>`).join("") : `<li><span class="muted">Nothing to cook.</span></li>`);
 }
 
-/* ============ rendering: TV ============ */
+/* ================= TV ================= */
 function outletInfo(o, size){
   if (o.live) {
-    const pl = plan(newParty({ id: -1, size, remote: true }));
-    const e = pl[-1]; S.nid--;
-    const occ = metrics().occPct;
-    return { occ, wait: e ? e.wait : null };
+    const pl = plan(newParty({ id: -1, size, remote: true })); S.nid--;
+    const e = pl[-1];
+    return { occ: metrics().occPct, wait: e ? e.wait : null };
   }
   const t = S.t;
   if (o.id === "terrace") { const occ = clamp(0.3 + 0.55 * Math.exp(-((t - 560) ** 2) / (2 * 55 ** 2)), 0, 1); return { occ, wait: occ > 0.8 ? Math.round((occ - 0.8) * 60) : 0 }; }
-  const occ = clamp(0.25 + 0.35 * Math.exp(-((t - 520) ** 2) / (2 * 60 ** 2)), 0, 1); return { occ, wait: 0 };
+  return { occ: clamp(0.25 + 0.35 * Math.exp(-((t - 520) ** 2) / (2 * 60 ** 2)), 0, 1), wait: 0 };
 }
 function myStatus(){
-  const me = S.me;
   const q = S.waitlist.find(p => p.mine);
-  if (q) { const pl = plan(); const e = pl[q.id]; const pos = S.waitlist.filter(p => p.size <= q.size + 2 && p.joinedAt <= q.joinedAt).length; return { kind: "queued", p: q, e, pos }; }
+  if (q) return { kind: "queued", p: q, e: plan()[q.id] };
   const held = S.tables.find(tb => tb.state === "res" && tb.hold.party.mine && tb.hold.kind === "remote");
   if (held) return { kind: "ready", tb: held };
   const seatedTb = S.tables.find(tb => tb.state === "occ" && tb.party.mine);
@@ -866,162 +1016,149 @@ function renderTV(){
   const me = S.me;
   patch($("#venues"), OUTLETS.map(o => {
     const i = outletInfo(o, me.size);
-    const w = i.wait === null ? "Ask host" : i.wait < 1 ? "No wait" : "~" + Math.round(i.wait) + " min";
+    const w = i.wait === null ? "Ask us" : i.wait < 1 ? "No wait" : "~" + Math.round(i.wait) + " min";
     return `<button class="venue" data-tv data-act="venue" data-v="${o.id}" data-k="v-${o.id}" aria-pressed="${me.venue === o.id}"><b>${o.name}</b><span>${o.desc}</span>
       <div class="occ" aria-hidden="true"><b style="width:${Math.round(i.occ * 100)}%"></b></div>
       <div class="w">${w}<small>for ${me.size} · ${Math.round(i.occ * 100)}% full</small></div></button>`;
   }).join(""));
-  const st = myStatus();
+  const st = myStatus(), venue = OUTLETS.find(o => o.id === me.venue);
   let html = "";
-  const venue = OUTLETS.find(o => o.id === me.venue);
   if (st.kind === "idle") {
-    if (!venue.live) {
-      html = `<h3>${venue.name}</h3><p>Walk in at any time. This outlet does not take queue requests from rooms in the pilot.</p>
-      <div class="tv-row"><button class="tvbtn main" data-tv data-act="venue" data-v="verandah" data-k="tv-back">See The Verandah</button></div>`;
-    } else {
-      const slots = [];
-      const first = Math.ceil((S.t + 20) / 15) * 15;
+    if (!venue.live) html = `<div class="tv-status"><p>${venue.name}</p><p class="big">Walk in</p><p>No queue or booking needed this morning.</p></div><div class="tv-row"><button class="tvbtn main" data-tv data-act="venue" data-v="verandah" data-k="tv-back">See The Verandah</button></div>`;
+    else {
+      const first = Math.ceil((S.t + 20) / 15) * 15, slots = [];
       for (let k = 0; k < 6; k++) { const tt = first + k * 15; if (tt <= LAST_SEAT) slots.push(tt); }
       html = `<h3>Table for</h3>
-      <div class="tv-row stepper"><button class="tvbtn" data-tv data-act="size" data-d="-1" data-k="sz-" aria-label="Fewer guests" ${me.size <= 1 ? "disabled" : ""}>−</button><b aria-live="polite">${me.size}</b><button class="tvbtn" data-tv data-act="size" data-d="1" data-k="sz+" aria-label="More guests" ${me.size >= 8 ? "disabled" : ""}>+</button><span>${me.size > 1 ? "guests" : "guest"}</span></div>
-      <div class="tv-row"><button class="tvbtn main" data-tv data-act="join" data-k="join" ${S.t > LAST_SEAT ? "disabled" : ""}>Join the queue</button></div>
-      <h3 style="margin-top:.3em">Or reserve a time</h3>
-      ${slots.length ? `<div class="slots">${slots.map(tt => { const f = forecastOcc(tt); const lab = f > 0.85 ? "Limited" : "Available"; return `<button class="tvbtn" data-tv data-act="slot" data-t="${tt}" data-k="sl-${tt}">${hhmm(tt)}<small>${lab}</small></button>`; }).join("")}</div>` : `<p>No more times this morning.</p>`}`;
+      <div class="tv-row stepper"><button class="tvbtn" data-tv data-act="size" data-d="-1" data-k="sz-" aria-label="Fewer guests" ${me.size <= 1 ? "disabled" : ""}>−</button><b aria-live="polite">${me.size}</b><button class="tvbtn" data-tv data-act="size" data-d="1" data-k="sz+" aria-label="More guests" ${me.size >= 8 ? "disabled" : ""}>+</button></div>
+      <div class="tv-row"><button class="tvbtn main" data-tv data-act="join" data-k="join" ${S.t > LAST_SEAT ? "disabled" : ""}>Join the queue from my room</button></div>
+      <h3>Or reserve a time</h3>
+      ${slots.length ? `<div class="slots">${slots.map(tt => `<button class="tvbtn" data-tv data-act="slot" data-t="${tt}" data-k="sl-${tt}">${hhmm(tt)}<small>${forecastOcc(tt) > 0.85 ? "Busy" : "Quieter"}</small></button>`).join("")}</div>` : `<p>No more times this morning.</p>`}`;
     }
   } else if (st.kind === "queued") {
-    html = `<div class="tv-status" aria-live="polite"><p>You're in the queue for The Verandah</p><p class="big">${st.e ? (st.e.now ? "Table almost ready" : "About " + Math.max(1, Math.round(st.e.wait)) + " min") : "We'll call you"}</p>
-      <p>Party of ${st.p.size} · joined at ${hhmm(st.p.joinedAt)}</p><p style="color:#A9C2C0">Stay in your room. This screen will tell you when to come down.</p></div>
+    html = `<div class="tv-status" aria-live="polite"><p>You're in the queue for The Verandah</p><p class="big">${st.e ? (st.e.now ? "Almost ready" : "About " + Math.max(1, Math.round(st.e.wait)) + " min") : "We'll call you"}</p><p>Party of ${st.p.size}. Stay in your room: this screen will tell you when to come down.</p></div>
       <div class="tv-row"><button class="tvbtn" data-tv data-act="leaveq" data-k="leaveq">Leave the queue</button></div>`;
   } else if (st.kind === "ready") {
-    html = `<div class="tv-status" aria-live="assertive"><p>Your table is ready</p><p class="big">Table ${st.tb.id}</p><p>The Verandah, ${st.tb.zone.toLowerCase()}. Please come down by ${hhmm(st.tb.hold.until)}; we'll hold it until then.</p></div>`;
+    html = `<div class="tv-status" aria-live="assertive"><p class="ready">Your table is ready</p><p class="big">Please come down</p><p>Table ${st.tb.id}, ${st.tb.zone}, held for you until ${hhmm(st.tb.hold.until)}.</p></div>`;
   } else if (st.kind === "seated") {
-    html = `<div class="tv-status"><p>Enjoy your breakfast</p><p class="big">Table ${st.tb.id}</p><p>Seated at ${hhmm(st.tb.seatedAt)}.</p></div><div class="tv-row"><button class="tvbtn" data-tv data-act="reset-me" data-k="resetme">Start over</button></div>`;
+    html = `<div class="tv-status"><p>Enjoy your breakfast</p><p class="big">Table ${st.tb.id}</p><p>Seated at ${hhmm(st.tb.seatedAt)}.</p></div><div class="tv-row"><button class="tvbtn" data-tv data-act="resetme" data-k="resetme">Try the demo again</button></div>`;
   } else if (st.kind === "reserved") {
-    const r = st.r;
-    const s = r.status === "requested" ? "Waiting for the host to confirm" : r.status === "held" ? `Table ${r.table} is set for you` : "Confirmed";
-    html = `<div class="tv-status" aria-live="polite"><p>Your reservation</p><p class="big">${hhmm(r.time)}</p><p>Party of ${r.size} · ${s}</p></div>
-      <div class="tv-row"><button class="tvbtn" data-tv data-act="cancelres" data-k="cancelres">Cancel reservation</button></div>`;
-  } else if (st.kind === "declined") {
-    html = `<div class="tv-status" aria-live="polite"><p>That time is no longer available</p><p class="big">${hhmm(st.r.time)}</p><p>Choose another time or join the queue.</p></div><div class="tv-row"><button class="tvbtn main" data-tv data-act="ackdec" data-k="ackdec">Choose again</button></div>`;
+    const r = st.r, s = r.status === "requested" ? "Waiting for the restaurant to confirm" : r.status === "held" ? `Table ${r.table} is set for you` : "Confirmed";
+    html = `<div class="tv-status" aria-live="polite"><p>Your reservation</p><p class="big">${hhmm(r.time)}</p><p>Party of ${r.size} · ${s}</p></div><div class="tv-row"><button class="tvbtn" data-tv data-act="cancelres" data-k="cancelres">Cancel reservation</button></div>`;
+  } else {
+    html = `<div class="tv-status" aria-live="polite"><p>${hhmm(st.r.time)} is no longer available</p><p class="big">Sorry</p><p>Choose another time or join the queue.</p></div><div class="tv-row"><button class="tvbtn main" data-tv data-act="ackdec" data-k="ackdec">Choose again</button></div>`;
   }
   patch($("#tvPanel"), html);
 }
 
-/* ============ rendering: forecast ============ */
+/* ================= planning ================= */
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 function covers(day, t, occ){
-  const weekend = day >= 5;
-  const peak = weekend ? 545 : 495, sd = weekend ? 48 : 40;
-  const base = (weekend ? 205 : 165) * (occ / 0.85) * (day === 4 ? 1.05 : 1);
-  const g = Math.exp(-((t - peak) ** 2) / (2 * sd ** 2));
-  return base * (0.04 + 0.2 * g) * (1 + 0.04 * Math.sin(day * 3.1 + t / 37));
+  const we = day >= 5, peak = we ? 545 : 495, sd = we ? 48 : 40;
+  const base = (we ? 205 : 165) * (occ / 0.85) * (day === 4 ? 1.05 : 1);
+  return base * (0.04 + 0.2 * Math.exp(-((t - peak) ** 2) / (2 * sd ** 2))) * (1 + 0.04 * Math.sin(day * 3.1 + t / 37));
 }
-function renderForecast(){
-  const occ = S.occLevel;
-  const slots = []; for (let t = 390; t < 660; t += 30) slots.push(t);
-  const all = []; DAYS.forEach((d, i) => slots.forEach(t => all.push(covers(i, t, occ))));
-  const mx = Math.max(...all);
+function renderPlan(){
+  const occ = UI.occLevel, slots = []; for (let t = 390; t < 660; t += 30) slots.push(t);
+  const mx = Math.max(...DAYS.flatMap((d, i) => slots.map(t => covers(i, t, occ))));
   let h = `<div class="heat" style="grid-template-columns:44px repeat(${slots.length},1fr)"><div></div>${slots.map(t => `<div class="xl">${hhmm(t)}</div>`).join("")}`;
-  DAYS.forEach((d, i) => {
-    h += `<div class="lab">${d}</div>`;
-    slots.forEach(t => { const v = covers(i, t, occ), f = v / mx; const bg = `color-mix(in srgb, var(--peacock) ${Math.round(8 + f * 82)}%, #fff)`; h += `<div class="c" style="background:${bg};color:${f > 0.5 ? "#fff" : "var(--ink)"}" title="${d} ${hhmm(t)}: about ${Math.round(v)} covers">${Math.round(v)}</div>`; });
-  });
+  DAYS.forEach((d, i) => { h += `<div class="lab">${d}</div>`; slots.forEach(t => { const v = covers(i, t, occ), f = v / mx; h += `<div class="c" style="background:color-mix(in srgb, var(--brand) ${Math.round(6 + f * 84)}%, #fff);color:${f > 0.5 ? "#fff" : "var(--ink)"}" title="${d} ${hhmm(t)}: about ${Math.round(v)} covers">${Math.round(v)}</div>`; }); });
   patch($("#heat"), h + `</div>`);
-  const hotelOcc = [0.71, 0.74, 0.78, 0.83, 0.9, 0.96, 0.88];
-  const dates = [7, 8, 9, 10, 11, 12, 13];
-  patch($("#outlook"), dates.map((dt, i) => {
-    const o = hotelOcc[i] * (occ / 0.85);
-    const peakC = Math.max(...slots.map(t => covers(i, t, o)));
-    const total = slots.reduce((a, t) => a + covers(i, t, o), 0);
-    const hosts = peakC > 75 ? 3 : 2, servers = Math.ceil(peakC / 9), runners = Math.ceil(peakC / 22);
+  const hotel = [0.71, 0.74, 0.78, 0.83, 0.9, 0.96, 0.88];
+  patch($("#outlook"), hotel.map((ho, i) => {
+    const o = ho * (occ / 0.85), pc = Math.max(...slots.map(t => covers(i, t, o))), tot = slots.reduce((a, t) => a + covers(i, t, o), 0);
     const pk = slots.reduce((a, t) => covers(i, t, o) > covers(i, a, o) ? t : a, slots[0]);
-    return `<div class="day ${peakC > 80 ? "peak" : ""}"><span class="small muted">${DAYS[i]} ${dt} Dec</span><b>${Math.round(total)}</b><span class="small">covers, hotel ${Math.round(Math.min(o, 1) * 100)}% full</span><span class="small muted">peak ${hhmm(pk)}, ${Math.round(peakC)} covers</span><span class="staff">${hosts} hosts, ${servers} servers, ${runners} runners</span></div>`;
+    return `<div class="day ${pc > 80 ? "peak" : ""}"><span class="d">${DAYS[i]} ${7 + i} Dec</span><b>${Math.round(tot)}</b><span class="s">covers · hotel ${Math.round(Math.min(o, 1) * 100)}% full</span><span class="s">Peak ${hhmm(pk)}</span>
+      <div class="team"><span>Hosts</span><b>${pc > 75 ? 3 : 2}</b><span>Servers</span><b>${Math.ceil(pc / 9)}</b><span>Runners</span><b>${Math.ceil(pc / 22)}</b></div></div>`;
   }).join(""));
-  const m = metrics();
-  const rows = [
-    ["Average guest wait", "18 min", Math.round(m.avgWait) + " min"],
-    ["Predicted table availability within ±5 min", "not measured", Math.round(m.within * 100) + "%"],
-    ["Breakfast-related complaints per 1,000 covers", "4.1", "measuring"],
-    ["Table utilisation at peak", "71%", Math.round(Math.max(0, ...S.history.filter(x => x.t >= 510 && x.t <= 600).map(x => x.occ)) * 100) + "%"],
-    ["Time to reset a vacated table", "9.4 min", m.reset.toFixed(1) + " min"],
-    ["Guest satisfaction, breakfast (out of 10)", "8.3", "measuring"],
-    ["Revenue per occupied table-hour", "₹6,900", inr(m.revph)]
-  ];
-  patch($("#score"), `<table class="data"><thead><tr><th>Measure</th><th class="r">Baseline</th><th class="r">This morning</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="r muted">${r[1]}</td><td class="r"><b>${r[2]}</b></td></tr>`).join("")}</tbody></table>`);
-  const sites = [
-    ["Mumbai", "Sea-facing all-day dining", 25, "st-free", "Live"],
-    ["Udaipur", "Lake-view terrace restaurant", 14, "st-clean", "Measuring baseline"],
-    ["Goa", "Resort breakfast hall", 38, "st-res", "Planned"],
-    ["Bengaluru", "Business hotel, early rush", 20, "st-res", "Planned"]
-  ];
+  const m = metrics(), peakUtil = Math.max(0, ...S.history.filter(x => x.t >= 510 && x.t <= 600).map(x => x.occ));
+  const row = (n, base, target, val, ok) => `<tr><td>${n}</td><td class="r muted">${base}</td><td class="r">${target}</td><td class="r"><b>${val}</b></td><td>${ok === null ? `<span class="pill st-info">Measuring</span>` : ok ? `<span class="pill st-ok">On target</span>` : `<span class="pill st-late">Below</span>`}</td></tr>`;
+  patch($("#score"), `<table class="data"><thead><tr><th>Measure</th><th class="r">Baseline</th><th class="r">Target</th><th class="r">Today</th><th></th></tr></thead><tbody>
+    ${row("Average guest wait", "18 min", "≤ 10 min", Math.round(m.avgWait) + " min", m.avgWait <= 10)}
+    ${row("Forecast within ±5 min", "–", "≥ 70%", Math.round(m.within15 * 100) + "%", m.within15 >= 0.7)}
+    ${row("Breakfast complaints per 1,000 covers", "4.1", "≤ 2.5", "–", null)}
+    ${row("Table utilisation at peak", "71%", "≥ 85%", Math.round(peakUtil * 100) + "%", peakUtil >= 0.85)}
+    ${row("Time to reset a table", "9.4 min", "≤ 6 min", m.reset.toFixed(1) + " min", m.reset <= 6)}
+    ${row("Breakfast satisfaction, out of 10", "8.3", "≥ 8.8", "–", null)}
+    ${row("Revenue per occupied table-hour", "₹6,900", "≥ ₹7,500", inr(m.revph), m.revph >= 7500)}
+  </tbody></table><p class="small muted" style="margin-top:10px">Baseline and targets are illustrative. "Today" comes from this simulated morning. No improvement is claimed until four weeks of pilot data are compared with the baseline.</p>`);
+  const sites = [["Mumbai", "Sea-facing all-day dining", 25, "st-ok", "Live"], ["Udaipur", "Lake-view terrace", 14, "st-clean", "Measuring baseline"], ["Goa", "Resort breakfast hall", 38, "st-info", "Planned"], ["Bengaluru", "Business hotel, early rush", 20, "st-info", "Planned"]];
   patch($("#sites"), `<table class="data"><thead><tr><th>Property</th><th>Restaurant</th><th class="r">Tables</th><th>Stage</th></tr></thead><tbody>${sites.map(s => `<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td class="r">${s[2]}</td><td><span class="pill ${s[3]}">${s[4]}</span></td></tr>`).join("")}</tbody></table>
-  <p class="small muted" style="margin-top:10px">Chosen for different restaurant sizes, guest mixes and breakfast peaks. Lunch and dinner come only after breakfast results are reviewed.</p>`);
+    <p class="small muted" style="margin-top:10px">Chosen for different sizes, guest mixes and breakfast peaks. Lunch and dinner only after breakfast results are reviewed.</p>`);
 }
 
-/* ============ main render ============ */
-let view = "host";
+/* ================= render loop ================= */
 function render(){
-  $("#clock").textContent = hhmm(S.t);
-  $("#clockNote").textContent = S.t > 11 * 60 ? "breakfast closed · simulated" : (S.running ? "simulated time" : "paused");
-  if (view === "host") { const pl = plan(); renderFloor(); renderDetail(pl); renderWaitlist(pl); renderRes(); }
-  else if (view === "manager") renderManager();
-  else if (view === "kitchen") renderKitchen();
-  else if (view === "tv") renderTV();
-  else if (view === "forecast") renderForecast();
+  $("#dockClock").textContent = hhmm(S.t);
+  if (UI.view === "host") renderHost();
+  else if (UI.view === "ops") renderOps();
+  else if (UI.view === "kitchen") renderKitchen();
+  else if (UI.view === "tv") renderTV();
+  else if (UI.view === "plan") renderPlan();
+}
+function setView(v, opts){
+  UI.view = v;
+  $$(".tabs button").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  if (opts && opts.tab) UI.tab = opts.tab;
+  try { localStorage.setItem("di-view", v); } catch (e) {}
+  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  render(); window.scrollTo({ top: 0 });
 }
 
-/* ============ events ============ */
-function setView(v){
-  view = v;
-  $$(".nav button").forEach(b => { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  try { localStorage.setItem("di-view", v); } catch (e) {}
-  render();
-  window.scrollTo({ top: 0 });
-}
-$$(".nav button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+/* ================= events ================= */
+$$(".tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 $$("[data-speed]").forEach(b => b.addEventListener("click", () => { S.speed = +b.dataset.speed; $$("[data-speed]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!S.running) togglePause(); }));
 function togglePause(){
   S.running = !S.running;
-  $("#pause").setAttribute("aria-label", S.running ? "Pause simulation" : "Resume simulation");
-  $("#pause").title = S.running ? "Pause simulation" : "Resume simulation";
-  $("#pause").innerHTML = S.running ? `<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>`;
-  render();
+  const p = $("#pause");
+  p.setAttribute("aria-label", S.running ? "Pause simulation" : "Resume simulation"); p.title = S.running ? "Pause" : "Resume";
+  p.innerHTML = S.running ? `<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>`;
 }
 $("#pause").addEventListener("click", togglePause);
-$("#restart").addEventListener("click", () => { const sp = S.speed, auto = S.auto, role = S.role, occ = S.occLevel; newState(); S.speed = sp; S.auto = auto; S.role = role; S.occLevel = occ; if (!S.running) S.running = true; render(); });
-$("#auto").addEventListener("click", e => { S.auto = !S.auto; e.currentTarget.setAttribute("aria-checked", S.auto); });
-$$("[data-role]").forEach(b => b.addEventListener("click", () => { S.role = b.dataset.role; $$("[data-role]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }));
-$$("[data-occ]").forEach(b => b.addEventListener("click", () => { S.occLevel = +b.dataset.occ; $$("[data-occ]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }));
-$("#addParty").addEventListener("submit", e => {
+$("#restart").addEventListener("click", () => { const sp = S.speed, au = S.auto; newState(); S.speed = sp; S.auto = au; UI.sel = UI.match = null; UI.walkin = false; if (!S.running) togglePause(); S.running = true; showToast("Morning restarted at 08:50"); render(); });
+$("#auto").addEventListener("click", e => { S.auto = !S.auto; e.currentTarget.setAttribute("aria-checked", S.auto); showToast(S.auto ? "Simulated staff are working the floor" : "You run the floor: seat parties, reset tables, bump tickets"); });
+$$("[data-role]").forEach(b => b.addEventListener("click", () => { UI.role = b.dataset.role; $$("[data-role]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }));
+$$("[data-occ]").forEach(b => b.addEventListener("click", () => { UI.occLevel = +b.dataset.occ; $$("[data-occ]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); }));
+
+function renderAddSizes(){ $("#addSizes").innerHTML = [1, 2, 3, 4, 5, 6, 8].map(n => `<button type="button" data-n="${n}" aria-pressed="${UI.addSize === n}">${n}</button>`).join(""); }
+$("#addSizes").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) { UI.addSize = +b.dataset.n; renderAddSizes(); } });
+$("#addToggle").addEventListener("click", () => {
+  UI.addOpen = !UI.addOpen;
+  $("#addbox").classList.toggle("hide", !UI.addOpen);
+  $("#addToggle").setAttribute("aria-expanded", UI.addOpen);
+  $("#addToggle").textContent = UI.addOpen ? "Close" : "Add party";
+  if (UI.addOpen) { renderAddSizes(); $("#addName").focus(); }
+});
+$("#addForm").addEventListener("submit", e => {
   e.preventDefault();
-  const v = $("#apName").value.trim();
-  const size = +$("#apSize").value;
-  const isRoom = /^\d{3,4}$/.test(v);
-  S.waitlist.push(newParty({ name: isRoom ? "Room " + v : (v || pick(NAMES)), size, room: isRoom ? v : null, source: "Host desk" }));
-  $("#apName").value = ""; render();
+  const v = $("#addName").value.trim(), isRoom = /^\d{3,4}$/.test(v), size = UI.addSize;
+  commit(`Added ${isRoom ? "room " + v : v || "walk-in"}, party of ${size}`, () => {
+    S.waitlist.push(newParty({ name: isRoom ? "Room " + v : (v || "Walk-in"), size, room: isRoom ? v : null, source: "Host desk" }));
+  });
+  $("#addName").value = ""; UI.tab = "waiting"; render();
 });
 
 document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if (g) { setView(g.dataset.goto, { tab: g.dataset.tab }); return; }
   const el = e.target.closest("[data-act]");
-  if (!el) return;
-  act(el);
+  if (el) act(el);
 });
 document.addEventListener("keydown", e => {
-  const el = e.target.closest && e.target.closest("g[data-act]");
-  if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); act(el); return; }
-  if (view === "tv" && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key) && !e.target.matches("input,select")) {
+  const g = e.target.closest && e.target.closest("g[data-act]");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); act(g); return; }
+  if (e.key === "Escape" && UI.view === "host" && (UI.match || UI.sel)) { UI.match = null; UI.sel = null; UI.walkin = false; render(); return; }
+  if (UI.view === "tv" && ["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) {
     const items = $$("#tv [data-tv]:not(:disabled)");
     if (!items.length) return;
     e.preventDefault();
     const cur = items.indexOf(document.activeElement);
     if (cur < 0) { items[0].focus(); return; }
-    // spatial: pick nearest element in the pressed direction
     const r0 = items[cur].getBoundingClientRect(), cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
     let best = null, bd = Infinity;
     for (const it of items) {
       if (it === items[cur]) continue;
-      const r = it.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy;
+      const r = it.getBoundingClientRect(), dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy;
       const ok = e.key === "ArrowRight" ? dx > 4 : e.key === "ArrowLeft" ? dx < -4 : e.key === "ArrowDown" ? dy > 4 : dy < -4;
       if (!ok) continue;
       const d = (e.key === "ArrowLeft" || e.key === "ArrowRight") ? Math.abs(dx) + Math.abs(dy) * 2 : Math.abs(dy) + Math.abs(dx) * 2;
@@ -1032,45 +1169,62 @@ document.addEventListener("keydown", e => {
 });
 
 function act(el){
-  const a = el.dataset.act, id = el.dataset.id;
-  const tb = id ? S.tables.find(x => x.id === id) : null;
+  const a = el.dataset.act, id = el.dataset.id, tb = id ? S.tables.find(x => x.id === id) : null;
+  const party = el.dataset.pid ? S.waitlist.find(x => x.id === +el.dataset.pid) : null;
   switch (a) {
-    case "sel": S.sel = id && S.sel !== id ? id : null; break;
-    case "seat": { const p = S.waitlist.find(x => x.id === +el.dataset.pid); if (p && tb && tb.state === "free") seat(p, tb); break; }
-    case "walkin": { const n = +prompt("How many guests?", "2"); if (n > 0 && n <= tb.cap && tb.state === "free") { const p = newParty({ name: "Walk-in", size: n, room: null, source: "Host desk" }); S.seated.push({ at: S.t, wait: 0 }); occupy(tb, p); } else if (n > tb.cap) alert(`Table ${tb.id} seats ${tb.cap}. Choose a larger table.`); break; }
-    case "leave": if (tb && tb.state === "occ") finish(tb); break;
-    case "ready": if (tb && tb.state === "clean") makeReady(tb); break;
-    case "arrived": if (tb && tb.state === "res") { const h = tb.hold; if (h.kind === "res") { const r = S.reservations.find(x => x.id === h.resId); if (r) r.status = "seated"; } occupy(tb, h.party); } break;
-    case "confirm": { const r = S.reservations.find(x => x.id === +el.dataset.rid); if (r) r.status = "confirmed"; break; }
-    case "decline": { const r = S.reservations.find(x => x.id === +el.dataset.rid); if (r) r.status = "declined"; break; }
-    case "kready": { const k = S.tickets.find(x => x.id === +el.dataset.kid); if (k) k.readyAt = S.t; break; }
-    case "served": { const k = S.tickets.find(x => x.id === +el.dataset.kid); if (k) k.servedAt = S.t; break; }
+    case "undo": if (UI.toast && UI.toast.snap) { const now = S.t; S = UI.toast.snap; S.t = Math.max(S.t, now - 0.01); UI.toast = null; renderToast(); UI.sel = null; } break;
+    case "table": {
+      const mp = matchParty();
+      if (mp) {
+        if (tb.state !== "free") { showToast(`${tb.id} is ${ST[tb.state][0].toLowerCase()}. Choose a highlighted table.`, null, true); return; }
+        if (!fits(tb, mp.size)) { showToast(`${tb.id} seats ${tb.cap}. ${mp.name} needs ${mp.size}.`, null, true); return; }
+        UI.match = null;
+        commit(`${mp.remote ? "Called" : "Seated"} ${mp.name}, ${mp.size} ${mp.remote ? "to" : "at"} ${tb.id}`, () => seat(mp, tb));
+        return;
+      }
+      UI.sel = UI.sel === id ? null : id; UI.walkin = false; break;
+    }
+    case "close": UI.sel = null; UI.walkin = false; break;
+    case "match": UI.match = UI.match === party.id ? null : party.id; UI.sel = null; break;
+    case "unmatch": UI.match = null; break;
+    case "tab": UI.tab = el.dataset.tab; break;
+    case "seat": if (party && tb && tb.state === "free") { UI.match = null; commit(`${party.remote ? "Called" : "Seated"} ${party.name}, ${party.size} ${party.remote ? "to" : "at"} ${tb.id}`, () => seat(party, tb)); return; } break;
+    case "walkin": UI.walkin = !UI.walkin; break;
+    case "walkinSize": { const n = +el.dataset.n; UI.walkin = false; commit(`Seated a walk-in of ${n} at ${tb.id}`, () => { S.seated.push({ at: S.t, wait: 0 }); occupy(tb, newParty({ name: "Walk-in", size: n, room: null, source: "Host desk" })); }); return; }
+    case "leave": if (tb.state === "occ") { commit(`${tb.id} is being reset`, () => finish(tb)); return; } break;
+    case "ready": if (tb.state === "clean") { commit(`${tb.id} is free`, () => makeReady(tb)); return; } break;
+    case "arrived": if (tb && tb.state === "res") { commit(`${tb.hold.party.name} seated at ${tb.id}`, () => { const h = tb.hold; if (h.kind === "res") { const r = S.reservations.find(x => x.id === h.resId); if (r) r.status = "seated"; } occupy(tb, h.party); }); return; } break;
+    case "release": if (tb && tb.state === "res") { commit(`${tb.id} released, ${tb.hold.party.name} marked no-show`, () => { const h = tb.hold; if (h.kind === "res") { const r = S.reservations.find(x => x.id === h.resId); if (r) r.status = "noshow"; } tb.state = "free"; tb.hold = null; }); UI.sel = null; return; } break;
+    case "confirm": { const r = S.reservations.find(x => x.id === +el.dataset.rid); if (r) commit(`Confirmed ${r.name} at ${hhmm(r.time)}`, () => r.status = "confirmed"); return; }
+    case "decline": { const r = S.reservations.find(x => x.id === +el.dataset.rid); if (r) commit(`Declined ${r.name} at ${hhmm(r.time)}`, () => r.status = "declined"); return; }
+    case "bump": { const k = S.tickets.find(x => x.id === +el.dataset.kid); if (!k) break; if (S.t < k.readyAt) commit(`${k.table} ready at the pass`, () => k.readyAt = S.t); else commit(`${k.table} served`, () => k.servedAt = S.t); return; }
     case "venue": S.me.venue = el.dataset.v; break;
     case "size": S.me.size = clamp(S.me.size + +el.dataset.d, 1, 8); break;
     case "join": S.waitlist.push(newParty({ name: S.me.name, size: S.me.size, room: S.me.room, source: "Room TV", remote: true, mine: true })); break;
     case "leaveq": S.waitlist = S.waitlist.filter(p => !p.mine); break;
     case "slot": S.reservations.push({ id: S.nid++, name: S.me.name, size: S.me.size, time: +el.dataset.t, source: "Room TV", status: "requested", requestedAt: S.t, room: S.me.room, mine: true }); break;
-    case "cancelres": S.reservations.forEach(r => { if (r.mine && r.status !== "seated") { if (r.table) { const t2 = S.tables.find(x => x.id === r.table); if (t2 && t2.state === "res") { t2.state = "free"; t2.hold = null; } } r.status = "cancelled"; r.ack = true; } }); break;
+    case "cancelres": S.reservations.forEach(r => { if (r.mine && ["requested", "confirmed", "held"].includes(r.status)) { const t2 = r.table && S.tables.find(x => x.id === r.table); if (t2 && t2.state === "res" && t2.hold.resId === r.id) { t2.state = "free"; t2.hold = null; } r.status = "cancelled"; } }); break;
     case "ackdec": S.reservations.forEach(r => { if (r.mine && r.status === "declined") r.ack = true; }); break;
-    case "reset-me": S.tables.forEach(x => { if (x.party && x.party.mine) x.party.mine = false; }); S.reservations.forEach(r => { if (r.mine) { r.mine = false; } }); S.me.seatedTable = null; break;
+    case "resetme": S.tables.forEach(x => { if (x.party && x.party.mine) x.party.mine = false; }); S.reservations.forEach(r => r.mine = false); break;
   }
   render();
-  if (a === "join" || a === "slot" || a === "leaveq" || a === "cancelres" || a === "ackdec" || a === "reset-me") { const f = $("#tvPanel [data-tv]") || $("#venues [data-tv]"); if (f) f.focus(); }
+  if (["join", "slot", "leaveq", "cancelres", "ackdec", "resetme"].includes(a)) { const f = $("#tvPanel [data-tv]") || $("#venues [data-tv]"); if (f) f.focus(); }
 }
 
-/* ============ loop ============ */
+/* ================= start ================= */
 newState();
-try { const v = localStorage.getItem("di-view"); if (v && $("#v-" + v)) view = v; } catch (e) {}
-setView(view);
-let lastRender = 0;
+let start = "overview";
+const hv = location.hash.slice(1);
+if (hv && $("#v-" + hv)) start = hv; else { try { const v = localStorage.getItem("di-view"); if (v && $("#v-" + v)) start = v; } catch (e) {} }
+setView(start);
+let last = 0;
 setInterval(() => {
-  if (S.running && S.t < 11 * 60 + 15) {
-    const adv = S.speed * 0.25 / 60;           // simulated minutes per 250 ms tick
-    const n = Math.ceil(adv / 0.25);
+  if (S.running && S.t < CLOSE + 15) {
+    const adv = S.speed * 0.25 / 60, n = Math.ceil(adv / 0.25);
     for (let i = 0; i < n; i++) step(adv / n);
   }
   const now = performance.now();
-  if (now - lastRender > (S.speed >= 60 ? 250 : 500)) { lastRender = now; render(); }
+  if (now - last > (S.speed >= 60 ? 250 : 500)) { last = now; render(); }
 }, 250);
 </script>
 </body>
