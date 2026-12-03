@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dine Intelligence · Videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0F5162;--gold:#C29A45;--ink:#11262C;--bg:#F4F6F5;--mute:#5A6B70;--line:#DDE3E2}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--brand)}
+header{background:var(--brand);color:#fff;padding:56px 24px 64px}
+.wrap{max-width:1120px;margin:0 auto}
+.kick{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:'Bricolage Grotesque';font-weight:600;font-size:clamp(36px,5vw,56px);letter-spacing:-.02em;line-height:1.05;margin:12px 0 14px}
+header p{max-width:640px;font-size:18px;opacity:.88}
+main{padding:40px 24px 72px}
+.film{margin-top:-40px}
+video{width:100%;display:block;border-radius:12px;background:#000;box-shadow:0 20px 50px rgba(17,38,44,.18)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:16px 2px 0}
+h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:26px;letter-spacing:-.01em}
+h3{font-family:'Bricolage Grotesque';font-weight:600;font-size:20px;margin-top:12px}
+.meta span,.card p{color:var(--mute);font-size:15px}
+.section{margin-top:56px;padding-top:28px;border-top:1px solid var(--line)}
+.section > p{color:var(--mute);margin-top:6px;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:24px}
+.card video{border-radius:10px;box-shadow:0 10px 30px rgba(17,38,44,.14)}
+.card p{margin-top:4px}
+.dl{font-size:14px;font-weight:600;text-decoration:none}
+.dl:hover{text-decoration:underline}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kick">Dine Intelligence</div>
+  <h1>Launch film and training videos</h1>
+  <p>Breakfast capacity and guest experience: one live picture of the restaurant, shared by the room TV, the host stand, the kitchen and the managers.</p>
+</div></header>
+<main class="wrap">
+  <section class="film">
+    <video controls preload="metadata" poster="poster-launch.jpg">
+      <source src="Dine-Intelligence_Launch-Film.mp4" type="video/mp4">
+      <track kind="captions" src="Dine-Intelligence_Launch-Film.vtt" srclang="en" label="English">
+    </video>
+    <div class="meta"><h2>Launch film</h2><span>2:04 · for leadership, F&amp;B teams and the whole company · <a class="dl" href="Dine-Intelligence_Launch-Film.mp4" download>Download MP4</a></span></div>
+  </section>
+
+  <section class="section">
+    <div class="kick">Training</div>
+    <h2>Day-one training, one video per role</h2>
+    <p>Each video goes step by step, one action at a time, with captions for noisy service areas.</p>
+    <div class="grid">
+      <div class="card">
+        <video controls preload="metadata" poster="poster-host.jpg"><source src="Dine-Intelligence_Training-1_Host-Stand.mp4" type="video/mp4"><track kind="captions" src="Dine-Intelligence_Training-1_Host-Stand.vtt" srclang="en" label="English"></video>
+        <h3>1 · Host stand</h3><p>2:01 · hostesses and hosts · <a class="dl" href="Dine-Intelligence_Training-1_Host-Stand.mp4" download>Download</a></p>
+      </div>
+      <div class="card">
+        <video controls preload="metadata" poster="poster-kitchen.jpg"><source src="Dine-Intelligence_Training-2_Kitchen.mp4" type="video/mp4"><track kind="captions" src="Dine-Intelligence_Training-2_Kitchen.vtt" srclang="en" label="English"></video>
+        <h3>2 · Kitchen screen</h3><p>1:01 · chefs and the pass · <a class="dl" href="Dine-Intelligence_Training-2_Kitchen.mp4" download>Download</a></p>
+      </div>
+      <div class="card">
+        <video controls preload="metadata" poster="poster-ops.jpg"><source src="Dine-Intelligence_Training-3_Operations.mp4" type="video/mp4"><track kind="captions" src="Dine-Intelligence_Training-3_Operations.vtt" srclang="en" label="English"></video>
+        <h3>3 · Operations</h3><p>1:12 · F&amp;B and restaurant managers · <a class="dl" href="Dine-Intelligence_Training-3_Operations.mp4" download>Download</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Try the software</h2>
+    <p>The prototype shown in the videos runs in the browser: <a href="../">open Dine Intelligence</a>.</p>
+  </section>
+</main>
+<footer>Concept prototype with simulated data. Not an IHCL product. Stock footage from Pexels, music from Pixabay, voice by ElevenLabs.</footer>
+</body>
+</html>
