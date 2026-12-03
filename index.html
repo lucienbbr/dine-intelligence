@@ -416,7 +416,7 @@ const randn = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); 
 const pick = a => a[Math.floor(R() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hhmm = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = ((m % 60) + 60) % 60; return String(h).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); };
-const mins = m => { m = Math.max(0, Math.round(m)); return m < 1 ? "now" : m + " min"; };
+const mins = m => { m = Math.max(0, Math.round(m)); return m < 1 ? "1 min" : m + " min"; };
 const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function patch(el, html){
@@ -742,7 +742,8 @@ function nextFree(){
 function renderWaitlist(pl){
   const wl = S.waitlist;
   $("#wlTitle").textContent = `Waitlist (${wl.length})`;
-  $("#wlSub").textContent = wl.length ? `${wl.reduce((a, p) => a + p.size, 0)} guests` : "";
+  const g = wl.reduce((a, p) => a + p.size, 0);
+  $("#wlSub").textContent = wl.length ? `${g} ${g === 1 ? "guest" : "guests"}` : "";
   if (!wl.length) { patch($("#waitlist"), `<li class="empty">No one is waiting. New arrivals appear here.</li>`); return; }
   patch($("#waitlist"), wl.map(p => {
     const e = pl[p.id];
