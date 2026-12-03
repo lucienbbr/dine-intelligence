@@ -1,0 +1,162 @@
+[
+[
+"L01",
+"Sunday, nine fifteen. The busiest hour in the hotel."
+],
+[
+"L02",
+"Every table is taken, and more guests are on their way down."
+],
+[
+"L03",
+"At the door, nobody really knows how long the wait will be. Not the guest. Not the team."
+],
+[
+"T01",
+"Dine Intelligence gives everyone in that hour the same live picture, and a forecast of what happens next."
+],
+[
+"L04",
+"It starts in the room."
+],
+[
+"A01",
+"On the television, guests see the wait for their party at each restaurant, and join the queue without leaving the room."
+],
+[
+"A02",
+"At the host stand, every table shows when it is likely to free up. The host taps a party, sees the tables that fit, and makes the call."
+],
+[
+"A03",
+"Upstairs, the guest is told exactly when to come down."
+],
+[
+"A04",
+"In the kitchen, orders arrive oldest first, change colour as they age, and flag every allergy, on a screen made to be read from across the pass."
+],
+[
+"A05",
+"Managers see only what needs them. A long wait, a late ticket, a table running over, each with the place to act."
+],
+[
+"A06",
+"And every morning teaches the forecast, so next Sunday's team is planned before the first guest arrives."
+],
+[
+"L08",
+"Less waiting at the door. More time for what the morning is for."
+],
+[
+"T02",
+"Dine Intelligence. Starting with breakfast."
+],
+[
+"H00",
+"This is your host stand. Here is how to run the door with it."
+],
+[
+"H01",
+"At the top: the time, how many tables are free, seated, held or being reset, and when the next table should free up."
+],
+[
+"H02",
+"Colour shows each table's state. Around a seated table, the ring fills as guests get through their predicted stay, and the number is the minutes left. A red ring means they are staying longer than expected."
+],
+[
+"H03",
+"Tap a table to see who is there, when they sat down, and when they should leave. The shaded range is the forecast. It narrows as orders and the bill come in."
+],
+[
+"H04",
+"On the right is the queue. Each party shows its size, how long it has waited, and its estimated wait. Room TV means they joined from their room."
+],
+[
+"H05",
+"To seat a party, tap it. Only the tables that fit stay lit, and the best fit is marked. Tap the table, and they are seated."
+],
+[
+"H06",
+"Tapped the wrong one? Every action can be undone for a few seconds."
+],
+[
+"H07",
+"When guests leave, tap the table and choose Guests have left. It turns amber while it is reset. When it is ready, tap Table is ready."
+],
+[
+"H08",
+"For a walk-in, tap a free table, choose Seat a walk-in, and pick the party size."
+],
+[
+"H09",
+"Guests waiting in their room are called, not seated. Their TV tells them to come down, and the table is held for seven minutes. Under Arriving, tap Arrived when they reach you, or No-show to release the table."
+],
+[
+"H10",
+"Guests can also ask for a time from their room. Confirm or decline, and the answer appears on their TV."
+],
+[
+"H11",
+"Tap a party, tap a table. The forecast does the counting. You make the call."
+],
+[
+"K00",
+"This screen hangs at the pass. It answers one question: what do I cook next?"
+],
+[
+"K01",
+"Across the top: open tickets, how many are over fifteen minutes, and the average time from order to table."
+],
+[
+"K02",
+"Each ticket shows the table, the covers, what to cook, and its age. The bar on top is green for eight minutes, amber until fifteen, then red."
+],
+[
+"K03",
+"Allergies and special requests are printed on the ticket, in red. Never hidden behind a tap."
+],
+[
+"K04",
+"When a dish is ready, tap the ticket. It moves to At the pass. When it has gone to the table, tap it again."
+],
+[
+"K05",
+"All day adds up every dish still to cook, across every ticket. Six dosas at once beats six tickets one by one."
+],
+[
+"K06",
+"No guest names, no bills, no revenue. Only what the kitchen needs."
+],
+[
+"O00",
+"Operations is for managers. Check it every fifteen minutes during service."
+],
+[
+"O01",
+"It opens with what needs you. Each alert says what is wrong, where, and what to do, with a button that takes you straight there."
+],
+[
+"O02",
+"Below are four measures against target: average wait, forecast accuracy, table reset time and occupancy. Green is on target, amber is worth watching, red needs action."
+],
+[
+"O03",
+"The chart compares this morning's occupancy with the forecast made at six, with the queue underneath."
+],
+[
+"O04",
+"Forecast check shows how close the system was on recent departures, fifteen minutes before guests left."
+],
+[
+"O05",
+"Tables in service lists every table by expected departure, with its stage, its kitchen orders and its bill."
+],
+[
+"O06",
+"What you see depends on your role. The executive chef gets the same picture, without billing or revenue."
+],
+[
+"O07",
+"And when it says nothing needs you, nothing does."
+]
+]

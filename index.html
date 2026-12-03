@@ -80,7 +80,7 @@ h3{font-size:15px;font-weight:600}
 .st-ok{color:var(--free);background:var(--free-bg)}
 .st-info{color:var(--brand);background:var(--brand-soft)}
 .tag{font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--bg);color:var(--muted)}
-.tag.tv{background:var(--res-bg);color:var(--res)}
+.tag.tvq{background:var(--res-bg);color:var(--res)}
 .tag.you{background:var(--gold-soft);color:#7A5A16}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
@@ -366,6 +366,13 @@ table.data .r{text-align:right}
   .toast{bottom:76px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---------- film mode (?film) : used to record the presentation videos ---------- */
+body.film .dock,body.film .tag.you{display:none}
+body.film *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+body.film{overflow:hidden}
+#stage{position:relative;transform-origin:0 0;will-change:transform}
+.tapfx{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(194,154,69,.28);border:3px solid rgba(194,154,69,.95);pointer-events:none;z-index:200;opacity:0}
+.toast{transition:none}
 </style>
 </head>
 <body>
@@ -561,6 +568,7 @@ table.data .r{text-align:right}
 
 <script>
 "use strict";
+const FILM = new URLSearchParams(location.search).has("film");
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -670,13 +678,13 @@ function plan(extra){
   }
   return out;
 }
-function bestFreeTable(size, allowBig){
+function bestFreeTable(size, allowBig, sim){
   let best = null;
-  for (const tb of S.tables) if (tb.state === "free" && fits(tb, size) && (allowBig || tb.cap - size <= 2)) if (!best || tb.cap < best.cap) best = tb;
+  for (const tb of S.tables) if (tb.state === "free" && !(sim && tb.lock) && fits(tb, size) && (allowBig || tb.cap - size <= 2)) if (!best || tb.cap < best.cap) best = tb;
   return best;
 }
 function occupy(tb, party){
-  Object.assign(tb, { state: "occ", party, seatedAt: S.t, hold: null, p15: null, second: false });
+  Object.assign(tb, { state: "occ", party, seatedAt: S.t, hold: null, lock: false, p15: null, second: false });
   tb.trueDur = clamp((38 + 6 * party.size) * Math.exp(0.2 * randn()), 24, 115);
   tb.est0 = estDur(party.size); tb.firstPred = S.t + tb.est0;
   tb.bill = party.size * rand(2300, 3500);
@@ -722,7 +730,7 @@ function step(dt){
   for (const r of S.reservations) {
     if (r.status === "requested" && S.auto && t - r.requestedAt >= 2) r.status = "confirmed";
     if (r.status === "confirmed" && !r.table && t >= r.time - 15) {
-      const tb = bestFreeTable(r.size, true);
+      const tb = bestFreeTable(r.size, true, true);
       if (tb) { r.table = tb.id; tb.state = "res"; tb.hold = { party: newParty({ name: r.name, size: r.size, room: r.room, source: "Reservation", mine: r.mine }), until: r.time, kind: "res", resId: r.id }; r.status = "held"; }
     }
     if (r.status === "held") { const tb = S.tables.find(x => x.id === r.table); if (!tb || tb.state !== "res" || tb.hold.resId !== r.id) r.status = "seated"; }
@@ -730,8 +738,8 @@ function step(dt){
   for (const k of S.tickets) if (S.auto && !k.servedAt && t >= k.readyAt + 1.5) k.servedAt = t;
   if (S.tickets.length > 400) S.tickets = S.tickets.filter(k => !k.servedAt || t - k.servedAt < 30);
   if (S.auto) for (const p of [...S.waitlist]) {
-    if (t - p.joinedAt < 1.5) continue;
-    const tb = bestFreeTable(p.size, t - p.joinedAt > 12);
+    if (t - p.joinedAt < 1.5 || (FILM && p.mine)) continue;
+    const tb = bestFreeTable(p.size, t - p.joinedAt > 12, true);
     if (tb) seat(p, tb);
   }
   for (const p of [...S.waitlist]) if (!p.mine && t - p.joinedAt > 30 && R() < 0.025 * dt) { S.waitlist = S.waitlist.filter(x => x !== p); S.walkaways++; }
@@ -893,18 +901,18 @@ function renderQueue(pl){
       else if (e) act = `<span>Likely ${e.tb.id} at ${hhmm(e.at)}</span>`;
       else act = `<span>No single table seats ${p.size}</span>`;
       return `<li class="qcard ${UI.match === p.id ? "on" : ""}"><button class="qmain" data-act="match" data-pid="${p.id}" data-k="qm-${p.id}" aria-pressed="${UI.match === p.id}" aria-label="${esc(p.name)}, party of ${p.size}. Show tables that fit.">
-        <span class="size">${p.size}</span><span class="nm">${esc(p.name)}${p.remote ? `<span class="tag tv">Room TV</span>` : ""}${p.mine ? `<span class="tag you">demo guest</span>` : ""}</span>
+        <span class="size">${p.size}</span><span class="nm">${esc(p.name)}${p.remote ? `<span class="tag tvq">Room TV</span>` : ""}${p.mine ? `<span class="tag you">demo guest</span>` : ""}</span>
         <span class="eta">${eta}<small>est. wait</small></span>
         <span class="mt">${p.room ? "Room " + p.room : "Non-resident"} · <span class="${waited > 15 ? "long" : ""}">waiting ${waited} min</span></span></button>
         <div class="qact">${act}</div></li>`;
     }).join("");
   } else {
     const items = [];
-    req.forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag tv">Room TV</span></span><span class="eta">${hhmm(r.time)}<small>requested</small></span><span class="mt">Room ${r.room} asks for a table</span></div>
+    req.forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag tvq">Room TV</span></span><span class="eta">${hhmm(r.time)}<small>requested</small></span><span class="mt">Room ${r.room} asks for a table</span></div>
       <div class="qact"><span>Reply goes to their TV</span><span style="display:flex;gap:6px"><button class="btn" data-act="decline" data-rid="${r.id}" data-k="dc-${r.id}">Decline</button><button class="btn primary" data-act="confirm" data-rid="${r.id}" data-k="cf-${r.id}">Confirm</button></span></div></li>`));
-    called.forEach(tb => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${tb.hold.party.size}</span><span class="nm">${esc(tb.hold.party.name)} <span class="tag tv">Room TV</span></span><span class="eta">${tb.id}<small>by ${hhmm(tb.hold.until)}</small></span><span class="mt">Called from room ${tb.hold.party.room || ""}</span></div>
+    called.forEach(tb => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${tb.hold.party.size}</span><span class="nm">${esc(tb.hold.party.name)} <span class="tag tvq">Room TV</span></span><span class="eta">${tb.id}<small>by ${hhmm(tb.hold.until)}</small></span><span class="mt">Called from room ${tb.hold.party.room || ""}</span></div>
       <div class="qact"><button class="btn quiet" data-act="release" data-id="${tb.id}" data-k="rl-${tb.id}">No-show</button><button class="btn primary" data-act="arrived" data-id="${tb.id}" data-k="ar-${tb.id}">Arrived</button></div></li>`));
-    upcoming.sort((a, b) => a.time - b.time).forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag ${r.source === "Room TV" ? "tv" : ""}">${esc(r.source)}</span></span><span class="eta">${hhmm(r.time)}<small>reserved</small></span><span class="mt">${r.status === "held" ? "Table " + r.table + " held" : "Table assigned 15 min before"}</span></div>
+    upcoming.sort((a, b) => a.time - b.time).forEach(r => items.push(`<li class="qcard"><div class="qmain" style="cursor:default"><span class="size">${r.size}</span><span class="nm">${esc(r.name)} <span class="tag ${r.source === "Room TV" ? "tvq" : ""}">${esc(r.source)}</span></span><span class="eta">${hhmm(r.time)}<small>reserved</small></span><span class="mt">${r.status === "held" ? "Table " + r.table + " held" : "Table assigned 15 min before"}</span></div>
       ${r.status === "held" ? `<div class="qact"><span></span><button class="btn primary" data-act="arrived" data-id="${r.table}" data-k="ra-${r.id}">Arrived</button></div>` : ""}</li>`));
     html = items.join("") || `<li class="empty"><b>Nobody expected</b>Reservations in the next hour and guests called from their room show here.</li>`;
   }
@@ -1108,7 +1116,7 @@ function setView(v, opts){
   $$(".tabs button").forEach(b => b.dataset.view === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (opts && opts.tab) UI.tab = opts.tab;
-  try { localStorage.setItem("di-view", v); } catch (e) {}
+  if (!FILM) try { localStorage.setItem("di-view", v); } catch (e) {}
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
   render(); window.scrollTo({ top: 0 });
 }
@@ -1219,12 +1227,89 @@ function act(el){
   if (["join", "slot", "leaveq", "cancelres", "ackdec", "resetme"].includes(a)) { const f = $("#tvPanel [data-tv]") || $("#venues [data-tv]"); if (f) f.focus(); }
 }
 
+/* ================= film mode ================= */
+/* Loaded with ?film. Hides the demo bar and exposes window.DI so a recorder can
+   stage scenes: move the camera, show taps, set the clock. The recorder runs the
+   page on virtual time, so every take is identical. */
+function setupFilm(){
+  document.body.classList.add("film");
+  S.running = false;
+  const stage = document.createElement("div");
+  stage.id = "stage";
+  [...document.body.children].forEach(n => { if (n.id !== "toastHost" && n.tagName !== "SCRIPT" && !n.classList.contains("dock")) stage.appendChild(n); });
+  document.body.prepend(stage);
+  const ease = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  function tween(ms, fn, done){
+    const t0 = performance.now();
+    (function f(){ const p = Math.min(1, (performance.now() - t0) / ms); fn(ease(p), p); if (p < 1) requestAnimationFrame(f); else if (done) done(); })();
+  }
+  let cam = { x: 0, y: 0, s: 1 };
+  const apply = () => { stage.style.transform = cam.s === 1 && !cam.x && !cam.y ? "" : `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; };
+  const el = sel => typeof sel === "string" ? document.querySelector(sel) : sel;
+  function pageRect(sel){
+    const e = el(sel); if (!e) return null;
+    const r = e.getBoundingClientRect(), sy = window.scrollY;
+    return { x: (r.left - cam.x) / cam.s, y: (r.top + sy - cam.y) / cam.s, w: r.width / cam.s, h: r.height / cam.s, e };
+  }
+  function freeTable(id){
+    const tb = S.tables.find(x => x.id === id);
+    if (tb.state === "occ") finish(tb);
+    if (tb.state === "clean") makeReady(tb);
+    if (tb.state === "res") { tb.state = "free"; tb.hold = null; }
+    tb.lock = true;
+    render();
+  }
+  window.DI = {
+    S: () => S, UI, render,
+    go(v){ cam = { x: 0, y: 0, s: 1 }; apply(); setView(v); },
+    at(hm){ const [h, m] = hm.split(":").map(Number); while (S.t < h * 60 + m) step(0.25); render(); },
+    play(speed){ S.speed = speed; S.running = true; },
+    pause(){ S.running = false; },
+    auto(on){ S.auto = on; },
+    freeTable,
+    occupyAllBut(ids){ S.tables.forEach(tb => { if (!ids.includes(tb.id) && tb.state === "free") { S.seated.push({ at: S.t, wait: 0 }); occupy(tb, newParty({ name: pick(NAMES), size: Math.min(tb.cap, 2 + Math.floor(R() * 3)), room: String(300 + Math.floor(R() * 1500)), source: "Host desk" })); } }); render(); },
+    addParty(name, size, room, remote, mine){ S.waitlist.push(newParty({ name, size, room, source: remote ? "Room TV" : "Host desk", remote: !!remote, mine: !!mine })); render(); },
+    scroll(y, ms = 900){ const y0 = window.scrollY; tween(ms, e => window.scrollTo(0, y0 + (y - y0) * e)); },
+    scrollTo(sel, offset = 90, ms = 900){ const r = pageRect(sel); if (r) this.scroll(Math.max(0, r.y - offset), ms); },
+    camera(sel, s = 1.6, ms = 1100, align){
+      const vw = innerWidth, vh = innerHeight, sy = window.scrollY;
+      let to = { x: 0, y: 0, s: 1 };
+      if (sel) {
+        const r = pageRect(sel);
+        if (r) {
+          const cx = align === "left" ? r.x - 24 + vw / (2 * s) : r.x + r.w / 2, cy = r.y + r.h / 2;
+          to = { s, x: clamp(vw / 2 - s * cx, vw - s * vw, 0), y: clamp(vh / 2 + sy - s * cy, sy + vh - s * (sy + vh), sy - s * sy) };
+        }
+      }
+      const from = { ...cam };
+      tween(ms, e => { cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s + (to.s - from.s) * e }; apply(); });
+    },
+    // Fit an element to the whole frame; zoom > 1 pushes in further.
+    frame(sel, ms = 1, zoom = 1){
+      const r = pageRect(sel); if (!r) return;
+      this.camera(sel, Math.min(innerWidth / r.w, innerHeight / r.h) * zoom, ms);
+    },
+    tap(sel){
+      const r = pageRect(sel);
+      if (!r) { console.warn("DI.tap: nothing matches " + sel); return false; }
+      const d = document.createElement("div");
+      d.className = "tapfx"; d.style.left = (r.x + r.w / 2) + "px"; d.style.top = (r.y + r.h / 2) + "px";
+      stage.appendChild(d);
+      tween(700, (e, p) => { d.style.transform = `scale(${0.5 + p * 1.1})`; d.style.opacity = String(p < .2 ? p * 5 : 1 - (p - .2) / .8); }, () => d.remove());
+      setTimeout(() => { if (r.e instanceof SVGElement) r.e.dispatchEvent(new MouseEvent("click", { bubbles: true })); else r.e.click(); }, 220);
+      return true;
+    },
+    type(sel, text){ const e = el(sel); e.focus(); e.value = text; }
+  };
+}
+
 /* ================= start ================= */
 newState();
 let start = "overview";
 const hv = location.hash.slice(1);
-if (hv && $("#v-" + hv)) start = hv; else { try { const v = localStorage.getItem("di-view"); if (v && $("#v-" + v)) start = v; } catch (e) {} }
+if (hv && $("#v-" + hv)) start = hv; else if (!FILM) { try { const v = localStorage.getItem("di-view"); if (v && $("#v-" + v)) start = v; } catch (e) {} }
 setView(start);
+if (FILM) setupFilm();
 let last = 0;
 setInterval(() => {
   if (S.running && S.t < CLOSE + 15) {

@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0F5162;--gold:#C29A45;--ink:#11262C}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0b1a1f;font-family:Figtree,sans-serif;color:#fff}
+.shot{position:absolute;inset:0;overflow:hidden;opacity:0}
+.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+.grade{filter:saturate(1.06) contrast(1.04) brightness(1.01)}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.38) 100%)}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,20,25,.78) 0%,rgba(6,20,25,.45) 45%,rgba(6,20,25,0) 75%)}
+/* title cards */
+.card{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#14687c 0%,#0F5162 45%,#0a3a47 100%);display:flex;flex-direction:column;justify-content:center;padding:0 220px}
+.card .rule{width:0;height:4px;background:var(--gold);margin:0 0 44px}
+.card h1{font-family:'Bricolage Grotesque';font-weight:600;font-size:132px;letter-spacing:-.02em;line-height:1}
+.card p{font-size:42px;font-weight:500;opacity:.86;margin-top:30px;max-width:1300px;line-height:1.25}
+.card .kick{font-size:26px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+.card .fine{position:absolute;left:220px;bottom:70px;font-size:22px;opacity:.6;letter-spacing:.02em}
+.card .quote{font-family:'Bricolage Grotesque';font-weight:600;font-size:92px;line-height:1.08;letter-spacing:-.015em;max-width:1400px}
+.mark{display:inline-flex;align-items:center;gap:18px}
+.mark i{width:58px;height:58px;border-radius:16px;background:var(--gold);display:inline-grid;place-items:center;font-style:normal;font-family:'Bricolage Grotesque';font-weight:700;font-size:30px;color:var(--brand)}
+/* stock titles */
+.stitle{position:absolute;left:160px;bottom:170px}
+.stitle .kick{font-size:24px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.stitle h2{font-family:'Bricolage Grotesque';font-weight:600;font-size:110px;letter-spacing:-.02em;line-height:1}
+.stitle p{font-size:34px;opacity:.85;margin-top:20px}
+/* device shots */
+.bgimg{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(26px) brightness(.42) saturate(.9)}
+.tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,38,46,.55),rgba(8,24,30,.8))}
+.rig{position:absolute;left:50%;top:0;transform-origin:50% 60%}
+.dev{position:absolute;background:#0c0c0d;box-shadow:0 50px 120px rgba(0,0,0,.55),0 0 0 1.5px rgba(255,255,255,.08) inset}
+.dev img{position:absolute;display:block;object-fit:cover;background:#000}
+.lab{position:absolute;left:0;top:0}
+.lab .kick{font-size:22px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.lab h3{font-family:'Bricolage Grotesque';font-weight:600;font-size:52px;letter-spacing:-.01em}
+/* training app layout */
+.appwrap{position:absolute;inset:0;background:linear-gradient(180deg,#0e2a32,#0a1e24)}
+.appimg{position:absolute;left:144px;top:28px;width:1632px;height:918px;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);object-fit:cover}
+.step{position:absolute;left:144px;top:972px;display:flex;align-items:center;gap:18px}
+.step b{font-family:'Bricolage Grotesque';font-size:30px;font-weight:700;color:var(--gold)}
+.step span{font-size:28px;font-weight:600}
+#cap{text-shadow:0 2px 12px rgba(0,0,0,.6);position:absolute;left:520px;right:144px;top:960px;height:96px;display:flex;align-items:center;justify-content:flex-end;text-align:right;font-size:31px;font-weight:500;line-height:1.25;color:#fff;opacity:.95;z-index:50}
+#cap.full{left:0;right:0;top:auto;bottom:54px;justify-content:center;text-align:center}
+#cap.full span{background:rgba(6,20,25,.72);padding:12px 26px;border-radius:12px}
+#fade{position:absolute;inset:0;background:#000;opacity:0;z-index:99}
+</style></head>
+<body>
+<div id="root"></div><div id="cap"></div><div id="fade"></div>
+<script>
+const FPS = 30;
+let TL, shots = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const outq = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+const ramp = (t, a, d) => outq((t - a) / d);
+const frameSrc = (dir, i, n) => `${dir}/${String(clamp(i, 0, n - 1)).padStart(5, "0")}.jpg`;
+const DEV = {
+  tv:     { sw: 1500, sh: 844, bz: 12, r: 8,  top: 190, stand: true },
+  tablet: { sw: 1424, sh: 801, bz: 30, r: 44, top: 196 },
+  wall:   { sw: 1500, sh: 844, bz: 20, r: 10, top: 190 },
+  laptop: { sw: 1440, sh: 810, bz: 18, r: 18, top: 180, base: true }
+};
+function el(tag, cls, html){ const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+
+window.SETUP = tl => {
+  TL = tl; const root = document.getElementById("root");
+  if (tl.capStyle === "full") document.getElementById("cap").className = "full";
+  for (const s of tl.shots) {
+    const d = el("div", "shot"); s.el = d;
+    if (s.kind === "stock") {
+      s.img = el("img", "fill grade"); d.append(s.img, el("div", "vig"));
+      if (s.title) { d.append(el("div", "shade")); s.tx = el("div", "stitle", `${s.title.kick ? `<div class="kick">${s.title.kick}</div>` : ""}<h2>${s.title.h}</h2>${s.title.p ? `<p>${s.title.p}</p>` : ""}`); d.append(s.tx); }
+    } else if (s.kind === "app") {
+      d.append(el("div", "appwrap")); s.img = el("img", "appimg"); d.append(s.img);
+      if (s.step) { s.tx = el("div", "step", `<b>${s.step.n}</b><span>${s.step.label}</span>`); d.append(s.tx); }
+    } else if (s.kind === "device") {
+      const g = DEV[s.device];
+      const bg = el("img", "bgimg"); bg.src = s.bg; d.append(bg, el("div", "tint"));
+      const rig = el("div", "rig"); rig.style.width = g.sw + 2 * g.bz + "px"; rig.style.height = "1080px"; rig.style.marginLeft = -(g.sw + 2 * g.bz) / 2 + "px"; s.rig = rig;
+      const dev = el("div", "dev"); Object.assign(dev.style, { left: 0, top: g.top + "px", width: g.sw + 2 * g.bz + "px", height: g.sh + 2 * g.bz + "px", borderRadius: g.r + g.bz + "px" });
+      const scr = el("div"); Object.assign(scr.style, { position: "absolute", overflow: "hidden", background: "#000", left: g.bz + "px", top: g.bz + "px", width: g.sw + "px", height: g.sh + "px", borderRadius: g.r + "px" });
+      s.img = el("img"); Object.assign(s.img.style, { left: 0, top: 0, width: "100%", height: "100%", transform: `scale(${s.zoom || 1})` });
+      scr.append(s.img); dev.append(scr); rig.append(dev);
+      if (g.stand) { const st = el("div"); Object.assign(st.style, { position: "absolute", left: "50%", marginLeft: "-150px", top: g.top + g.sh + 2 * g.bz + "px", width: "300px", height: "10px", borderRadius: "0 0 8px 8px", background: "#1b1b1d" }); rig.append(st); }
+      if (g.base) { const b = el("div"); Object.assign(b.style, { position: "absolute", left: "-60px", right: "-60px", top: g.top + g.sh + 2 * g.bz + "px", height: "26px", borderRadius: "0 0 26px 26px", background: "linear-gradient(#c9cdd0,#8d9296)" }); rig.append(b); }
+      s.tx = el("div", "lab", `<div class="kick">${s.label.kick}</div><h3>${s.label.h}</h3>`); s.tx.style.top = (g.top - 130) + "px"; rig.append(s.tx);
+      d.append(rig);
+    } else if (s.kind === "title" || s.kind === "end" || s.kind === "card") {
+      const c = el("div", "card");
+      if (s.kind === "card") c.innerHTML = `<div class="kick">${s.kick || ""}</div><div class="rule"></div><div class="quote">${s.h}</div>`;
+      else c.innerHTML = `${s.kick ? `<div class="kick">${s.kick}</div>` : ""}<div class="rule"></div><h1>${s.h}</h1>${s.p ? `<p>${s.p}</p>` : ""}${s.fine ? `<div class="fine">${s.fine}</div>` : ""}`;
+      d.append(c); s.card = c;
+    }
+    root.append(d); shots.push(s);
+  }
+  return document.fonts.ready.then(() => true);
+};
+
+function anim(s, lt){
+  const u = lt / s.dur;
+  if (s.kind === "stock") {
+    const [a, b] = s.push || [1.0, 1.06]; s.img.style.transform = `scale(${a + (b - a) * u})`;
+    if (s.tx) { const k = ramp(lt, .5, 1.1) * (1 - ramp(lt, s.dur - .9, .6)); s.tx.style.opacity = k; s.tx.style.transform = `translateY(${(1 - ramp(lt, .5, 1.1)) * 30}px)`; }
+  } else if (s.kind === "app") {
+    if (s.tx) { const k = ramp(lt, .3, .7); s.tx.style.opacity = k; s.tx.style.transform = `translateX(${(1 - k) * -20}px)`; }
+  } else if (s.kind === "device") {
+    const z = 0.94 + 0.045 * ease(clamp(u, 0, 1)); s.rig.style.transform = `scale(${z})`;
+    const k = ramp(lt, .4, .9) * (1 - ramp(lt, s.dur - 1.1, .6)); s.tx.style.opacity = k; s.tx.style.transform = `translateY(${(1 - ramp(lt, .4, .9)) * 18}px)`;
+  } else if (s.card) {
+    const kids = [...s.card.children];
+    kids.forEach((c, i) => {
+      if (c.classList.contains("rule")) { c.style.width = 160 * ramp(lt, .2, 1.2) + "px"; return; }
+      const k = ramp(lt, .35 + i * .18, 1.0); c.style.opacity = c.classList.contains("fine") ? .6 * k : k; c.style.transform = `translateY(${(1 - k) * 26}px)`;
+    });
+  }
+}
+
+window.FRAME = async t => {
+  const waits = [];
+  for (const s of shots) {
+    const lt = t - s.start; const on = lt >= 0 && lt < s.dur;
+    if (!on) { s.el.style.opacity = 0; s.el.style.display = "none"; continue; }
+    s.el.style.display = "";
+    const xin = s.xin ?? TL.xf; s.el.style.opacity = xin > 0 ? clamp(lt / xin, 0, 1) : 1;
+    s.el.style.zIndex = s.z ?? 1;
+    if (s.frames) {
+      const i = Math.floor((lt + (s.offset || 0)) * FPS);
+      const src = frameSrc(s.frames, i, s.n);
+      if (s.img.dataset.src !== src) { s.img.dataset.src = src; s.img.src = src; waits.push(s.img.decode().catch(() => {})); }
+    }
+    anim(s, lt);
+  }
+  // captions
+  const cap = document.getElementById("cap"); let txt = "";
+  for (const c of TL.caps || []) if (t >= c.a && t < c.b) { txt = c.text; break; }
+  const html = txt ? (TL.capStyle === "full" ? `<span>${txt}</span>` : txt) : "";
+  if (cap.innerHTML !== html) cap.innerHTML = html;
+  // global fade in / out
+  const f = document.getElementById("fade");
+  f.style.opacity = Math.max(1 - clamp(t / (TL.fadeIn || .8), 0, 1), clamp((t - (TL.total - (TL.fadeOut || 1.5))) / (TL.fadeOut || 1.5), 0, 1));
+  await Promise.all(waits);
+  return true;
+};
+</script>
+</body></html>
