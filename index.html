@@ -267,7 +267,7 @@ table.data .r{text-align:right}
     <div class="topbar">
       <div class="mobile-brand">Dine Intelligence</div>
       <div class="where"><b>The Verandah, breakfast</b><span>Pilot property, Mumbai · 25 tables, 86 seats · Sunday, high occupancy</span></div>
-      <div class="clock"><time id="clock">08:25</time><span id="clockNote">simulated time</span></div>
+      <div class="clock"><time id="clock">08:50</time><span id="clockNote">simulated time</span></div>
       <div class="controls">
         <div class="seg" role="group" aria-label="Simulation speed">
           <button data-speed="1" aria-pressed="false">1×</button>
@@ -353,7 +353,7 @@ table.data .r{text-align:right}
         <div class="tv" id="tv">
           <div class="tv-top">
             <div><h2>Good morning, Fernandes family</h2><p>Room 1204 · Breakfast is served until 11:00</p></div>
-            <div class="tvclock" id="tvClock">08:25<small>Sunday</small></div>
+            <div class="tvclock" id="tvClock">08:50<small>Sunday</small></div>
           </div>
           <div class="tv-body">
             <div class="venues" id="venues" role="group" aria-label="Restaurants"></div>
@@ -473,7 +473,7 @@ function newState(){
   const resTimes = [[495,"Kapoor",4,"Phone"],[525,"Laurent",2,"Concierge"],[540,"Banerjee",6,"Phone"],[555,"Tanaka",2,"Concierge"],[570,"Okafor",4,"Phone"],[600,"Desai",8,"Events team"],[615,"Hughes",2,"Phone"],[630,"Pillai",3,"Concierge"]];
   for (const [time, name, size, source] of resTimes) S.reservations.push({ id: S.nid++, name, size, time, source, status: "confirmed", room: String(Math.floor(rand(3, 21)) * 100 + Math.floor(rand(1, 40))) });
   // run the early morning so the floor is already busy
-  while (S.t < 8 * 60 + 25) step(0.25);
+  while (S.t < 8 * 60 + 50) step(0.25);
 }
 
 function newParty(o){
