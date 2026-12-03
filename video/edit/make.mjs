@@ -32,26 +32,26 @@ const device = (scene, device, bg, label, dur, extra = {}) => ({ kind: "device",
 /* ---------- the four edits ---------- */
 const EDITS = {
   launch: { music: "music-launch.mp3", musicVol: 0.42, caps: false, shots: [
-    stock(30403007, 1.5, 7, { vo: "L01", lead: 1.2, xin: 0, push: [1.0, 1.08] }),
+    stock(40710974, 0.5, 7, { vo: "L01", lead: 1.2, xin: 0, push: [1.0, 1.08] }),
     stock(27967697, 0.2, 5, { vo: "L02", lead: 0.3 }),
-    stock(6602064, 4, 6.5, { vo: "L03", lead: 0.3 }),
+    stock(8061373, 11, 6.5, { vo: "L03", lead: 0.3 }),
     { kind: "title", h: "Dine Intelligence", p: "Breakfast capacity and guest experience", dur: 8.2, vo: "T01", lead: 1.0 },
     stock(6235530, 4, 4.2, { vo: "L04", lead: 0.8 }),
     device("film-tv-join", "tv", [6235530, 8], { kick: "In-room TV", h: "Join the queue without leaving the room" }, 11, { vo: "A01", lead: 1.0, zoom: 1.035 }),
-    stock(6602064, 16, 3.2),
-    device("film-host-call", "tablet", [6602064, 9], { kick: "Host stand", h: "Every table's next free time, at a glance" }, 15, { vo: "A02", lead: 0.8 }),
+    stock(8811078, 2, 3.4),
+    device("film-host-call", "tablet", [8811078, 5], { kick: "Host stand", h: "Every table's next free time, at a glance" }, 15, { vo: "A02", lead: 0.8 }),
     device("film-tv-ready", "tv", [6235530, 12], { kick: "In-room TV", h: "Called down at the right moment" }, 7, { vo: "A03", lead: 0.8, zoom: 1.035 }),
     stock(36747875, 0.4, 5),
     device("film-kitchen", "wall", [36747875, 3], { kick: "Kitchen screen", h: "Oldest first, every allergy flagged" }, 12, { vo: "A04", lead: 0.6 }),
-    stock(6637177, 3, 4),
-    device("film-ops", "laptop", [6637177, 6], { kick: "Operations", h: "Only what needs a manager" }, 12, { vo: "A05", lead: 0.6 }),
-    device("film-plan", "laptop", [6637177, 10], { kick: "Planning", h: "Next Sunday, staffed in advance" }, 10, { vo: "A06", lead: 0.6 }),
+    stock(8814722, 0.5, 4),
+    device("film-ops", "laptop", [8814722, 2], { kick: "Operations", h: "Only what needs a manager" }, 12, { vo: "A05", lead: 0.6 }),
+    device("film-plan", "laptop", [8814722, 5], { kick: "Planning", h: "Next Sunday, staffed in advance" }, 10, { vo: "A06", lead: 0.6 }),
     stock(6466351, 9, 4.5, { vo: "L08", lead: 1.4 }),
     stock(8939117, 1, 5.5, { push: [1.02, 1.08] }),
     { kind: "end", h: "Dine Intelligence", p: "Starting with breakfast, at a first group of pilot hotels.", fine: "Concept prototype · simulated data · not an IHCL product", dur: 9, vo: "T02", lead: 1.0 }
   ]},
   host: { music: "music-training.mp3", musicVol: 0.2, caps: true, shots: [
-    stock(6602064, 12, 5, { vo: "H00", lead: 0.8, xin: 0, title: { kick: "Dine Intelligence · Training 1 of 3", h: "Host stand", p: "Run the door with the live floor and the forecast" } }),
+    stock(8811078, 6, 5, { vo: "H00", lead: 0.8, xin: 0, title: { kick: "Dine Intelligence · Training 1 of 3", h: "Host stand", p: "Run the door with the live floor and the forecast" } }),
     app("tr-host-overview", 9, { vo: "H01", step: { n: "01", label: "The top bar" } }),
     app("tr-host-ring", 15, { vo: "H02", step: { n: "02", label: "Read a table" } }),
     app("tr-host-sheet", 12, { vo: "H03", step: { n: "03", label: "Table details" } }),
@@ -74,7 +74,7 @@ const EDITS = {
     { kind: "card", kick: "Remember", h: "Oldest first.<br>Tap when ready. Tap when gone.", dur: 6.5, vo: "K06", lead: 0.8 }
   ]},
   ops: { music: "music-training.mp3", musicVol: 0.2, caps: true, shots: [
-    stock(6637177, 8, 6.5, { vo: "O00", lead: 0.8, xin: 0, title: { kick: "Dine Intelligence · Training 3 of 3", h: "Operations", p: "For managers, every fifteen minutes during service" } }),
+    stock(8814722, 1, 6.5, { vo: "O00", lead: 0.8, xin: 0, title: { kick: "Dine Intelligence · Training 3 of 3", h: "Operations", p: "For managers, every fifteen minutes during service" } }),
     app("tr-ops-alerts", 10, { vo: "O01", step: { n: "01", label: "Alerts" } }),
     app("tr-ops-measures", 12, { vo: "O02", step: { n: "02", label: "Measures vs target" } }),
     app("tr-ops-chart", 9, { vo: "O03", step: { n: "03", label: "Occupancy vs forecast" } }),
